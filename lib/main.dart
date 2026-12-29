@@ -10,6 +10,7 @@ import 'package:iyox_wormhole/rust/frb_generated.dart';
 import 'package:iyox_wormhole/themed_app.dart';
 import 'package:iyox_wormhole/utils/device_info.dart';
 import 'package:iyox_wormhole/utils/logger.dart';
+import 'package:iyox_wormhole/utils/paths.dart';
 import 'package:iyox_wormhole/utils/shared_prefs.dart';
 import 'package:logger/logger.dart';
 import 'package:path_provider/path_provider.dart';
@@ -20,6 +21,7 @@ Future<void> main() async {
   await RustLib.init();
   final tempDir = (await getTemporaryDirectory()).path;
   initBackend(tempFilePath: tempDir);
+  await cleanupStagingDownloads();
 
   // Settings
   await SharedPrefs().init();

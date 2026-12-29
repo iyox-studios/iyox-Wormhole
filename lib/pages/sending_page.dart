@@ -256,7 +256,7 @@ class _SendingPageState extends State<SendingPage> {
     _zipSubscription?.cancel();
     super.dispose();
 
-    FilePicker.platform.clearTemporaryFiles();
+    unawaited(FilePicker.clearTemporaryFiles());
 
     if (zipFilePath != null) {
       File(zipFilePath!).delete();

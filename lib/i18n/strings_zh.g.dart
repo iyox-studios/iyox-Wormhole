@@ -3,6 +3,7 @@
 ///
 // coverage:ignore-file
 // ignore_for_file: type=lint, unused_import
+// dart format off
 
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
@@ -10,27 +11,27 @@ import 'package:slang/generated.dart';
 import 'strings.g.dart';
 
 // Path: <root>
-class TranslationsZh extends Translations {
+class TranslationsZh extends Translations with BaseTranslations<AppLocale, Translations> {
 	/// You can call this constructor and build your own translation instance of this locale.
 	/// Constructing via the enum [AppLocale.build] is preferred.
 	TranslationsZh({Map<String, Node>? overrides, PluralResolver? cardinalResolver, PluralResolver? ordinalResolver, TranslationMetadata<AppLocale, Translations>? meta})
 		: assert(overrides == null, 'Set "translation_overrides: true" in order to enable this feature.'),
-		  $meta = meta ?? TranslationMetadata(
+		  _meta = meta ?? TranslationMetadata(
 		    locale: AppLocale.zh,
 		    overrides: overrides ?? {},
 		    cardinalResolver: cardinalResolver,
 		    ordinalResolver: ordinalResolver,
 		  ),
 		  super(cardinalResolver: cardinalResolver, ordinalResolver: ordinalResolver) {
-		super.$meta.setFlatMapFunction($meta.getTranslation); // copy base translations to super.$meta
-		$meta.setFlatMapFunction(_flatMapFunction);
+		_meta.setFlatMapFunction(_flatMapFunction);
 	}
 
 	/// Metadata for the translations of <zh>.
-	@override final TranslationMetadata<AppLocale, Translations> $meta;
+	final TranslationMetadata<AppLocale, Translations> _meta;
+	@override TranslationMetadata<AppLocale, Translations> get $meta => _meta;
 
 	/// Access flat map
-	@override dynamic operator[](String key) => $meta.getTranslation(key) ?? super.$meta.getTranslation(key);
+	@override dynamic operator[](String key) => _meta.getTranslation(key) ?? super[key];
 
 	late final TranslationsZh _root = this; // ignore: unused_field
 
@@ -38,39 +39,39 @@ class TranslationsZh extends Translations {
 	TranslationsZh $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsZh(meta: meta ?? this.$meta);
 
 	// Translations
-	@override late final _TranslationsCommonZh common = _TranslationsCommonZh._(_root);
-	@override late final _TranslationsPagesZh pages = _TranslationsPagesZh._(_root);
+	@override late final _Translations$common$zh common = _Translations$common$zh._(_root);
+	@override late final _Translations$pages$zh pages = _Translations$pages$zh._(_root);
 }
 
 // Path: common
-class _TranslationsCommonZh extends TranslationsCommonEn {
-	_TranslationsCommonZh._(TranslationsZh root) : this._root = root, super.internal(root);
+class _Translations$common$zh extends Translations$common$en {
+	_Translations$common$zh._(TranslationsZh root) : this._root = root, super.internal(root);
 
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override late final _TranslationsCommonPageTitlesZh page_titles = _TranslationsCommonPageTitlesZh._(_root);
-	@override late final _TranslationsCommonNavbarZh navbar = _TranslationsCommonNavbarZh._(_root);
+	@override late final _Translations$common$page_titles$zh page_titles = _Translations$common$page_titles$zh._(_root);
+	@override late final _Translations$common$navbar$zh navbar = _Translations$common$navbar$zh._(_root);
 	@override String get generic_error => '发生了错误';
 	@override String get generic_acknowledge => '确定';
 	@override String get cancel => '取消';
 }
 
 // Path: pages
-class _TranslationsPagesZh extends TranslationsPagesEn {
-	_TranslationsPagesZh._(TranslationsZh root) : this._root = root, super.internal(root);
+class _Translations$pages$zh extends Translations$pages$en {
+	_Translations$pages$zh._(TranslationsZh root) : this._root = root, super.internal(root);
 
 	final TranslationsZh _root; // ignore: unused_field
 
 	// Translations
-	@override late final _TranslationsPagesSendZh send = _TranslationsPagesSendZh._(_root);
-	@override late final _TranslationsPagesReceiveZh receive = _TranslationsPagesReceiveZh._(_root);
-	@override late final _TranslationsPagesSettingsZh settings = _TranslationsPagesSettingsZh._(_root);
+	@override late final _Translations$pages$send$zh send = _Translations$pages$send$zh._(_root);
+	@override late final _Translations$pages$receive$zh receive = _Translations$pages$receive$zh._(_root);
+	@override late final _Translations$pages$settings$zh settings = _Translations$pages$settings$zh._(_root);
 }
 
 // Path: common.page_titles
-class _TranslationsCommonPageTitlesZh extends TranslationsCommonPageTitlesEn {
-	_TranslationsCommonPageTitlesZh._(TranslationsZh root) : this._root = root, super.internal(root);
+class _Translations$common$page_titles$zh extends Translations$common$page_titles$en {
+	_Translations$common$page_titles$zh._(TranslationsZh root) : this._root = root, super.internal(root);
 
 	final TranslationsZh _root; // ignore: unused_field
 
@@ -81,8 +82,8 @@ class _TranslationsCommonPageTitlesZh extends TranslationsCommonPageTitlesEn {
 }
 
 // Path: common.navbar
-class _TranslationsCommonNavbarZh extends TranslationsCommonNavbarEn {
-	_TranslationsCommonNavbarZh._(TranslationsZh root) : this._root = root, super.internal(root);
+class _Translations$common$navbar$zh extends Translations$common$navbar$en {
+	_Translations$common$navbar$zh._(TranslationsZh root) : this._root = root, super.internal(root);
 
 	final TranslationsZh _root; // ignore: unused_field
 
@@ -93,8 +94,8 @@ class _TranslationsCommonNavbarZh extends TranslationsCommonNavbarEn {
 }
 
 // Path: pages.send
-class _TranslationsPagesSendZh extends TranslationsPagesSendEn {
-	_TranslationsPagesSendZh._(TranslationsZh root) : this._root = root, super.internal(root);
+class _Translations$pages$send$zh extends Translations$pages$send$en {
+	_Translations$pages$send$zh._(TranslationsZh root) : this._root = root, super.internal(root);
 
 	final TranslationsZh _root; // ignore: unused_field
 
@@ -118,8 +119,8 @@ class _TranslationsPagesSendZh extends TranslationsPagesSendEn {
 }
 
 // Path: pages.receive
-class _TranslationsPagesReceiveZh extends TranslationsPagesReceiveEn {
-	_TranslationsPagesReceiveZh._(TranslationsZh root) : this._root = root, super.internal(root);
+class _Translations$pages$receive$zh extends Translations$pages$receive$en {
+	_Translations$pages$receive$zh._(TranslationsZh root) : this._root = root, super.internal(root);
 
 	final TranslationsZh _root; // ignore: unused_field
 
@@ -132,8 +133,8 @@ class _TranslationsPagesReceiveZh extends TranslationsPagesReceiveEn {
 }
 
 // Path: pages.settings
-class _TranslationsPagesSettingsZh extends TranslationsPagesSettingsEn {
-	_TranslationsPagesSettingsZh._(TranslationsZh root) : this._root = root, super.internal(root);
+class _Translations$pages$settings$zh extends Translations$pages$settings$en {
+	_Translations$pages$settings$zh._(TranslationsZh root) : this._root = root, super.internal(root);
 
 	final TranslationsZh _root; // ignore: unused_field
 
@@ -157,60 +158,62 @@ class _TranslationsPagesSettingsZh extends TranslationsPagesSettingsEn {
 	@override String get app_version_label => '应用版本';
 }
 
-/// Flat map(s) containing all translations.
+/// The flat map containing all translations for locale <zh>.
 /// Only for edge cases! For simple maps, use the map function of this library.
+///
+/// The Dart AOT compiler has issues with very large switch statements,
+/// so the map is split into smaller functions (512 entries each).
 extension on TranslationsZh {
 	dynamic _flatMapFunction(String path) {
-		switch (path) {
-			case 'common.page_titles.settings': return '设置';
-			case 'common.page_titles.send': return '发送文件';
-			case 'common.page_titles.receive': return '接收文件';
-			case 'common.navbar.send': return '发送';
-			case 'common.navbar.receive': return '接收';
-			case 'common.navbar.settings': return '设置';
-			case 'common.generic_error': return '发生了错误';
-			case 'common.generic_acknowledge': return '确定';
-			case 'common.cancel': return '取消';
-			case 'pages.send.send_file': return '发送文件';
-			case 'pages.send.send_folder': return '发送文件夹';
-			case 'pages.send.permission_denied': return '发送文件夹需要权限';
-			case 'pages.send.abort_transfer_title': return '中止文件传输？';
-			case 'pages.send.abort_transfer_message': return '你确定要中止当前的文件传输吗？';
-			case 'pages.send.abort_transfer_yes': return '中止';
-			case 'pages.send.abort_transfer_no': return '继续';
-			case 'pages.send.zip_failed': return '创建压缩文件时出错';
-			case 'pages.send.clipboard_copied': return '代码已复制到剪贴板';
-			case 'pages.send.status_waiting': return '等待接收方';
-			case 'pages.send.status_transferring': return '正在传输文件';
-			case 'pages.send.connection_info': return ({required Object type}) => '传输方式：${type}';
-			case 'pages.send.status_initializing': return '正在初始化传输';
-			case 'pages.send.status_zipping': return '正在创建压缩包';
-			case 'pages.send.status_zipping_progress': return ({required Object progress}) => '压缩中：${progress}';
-			case 'pages.send.status_starting_transfer': return '开始传输';
-			case 'pages.receive.code_input_hint': return '输入代码';
-			case 'pages.receive.receive_button': return '接收文件';
-			case 'pages.receive.status_connecting': return '正在连接…';
-			case 'pages.receive.status_transferring': return '正在传输文件';
-			case 'pages.receive.status_finished': return ({required Object name}) => '已接收文件：${name}';
-			case 'pages.settings.general_header': return '通用';
-			case 'pages.settings.appearance_header': return '外观';
-			case 'pages.settings.connection_header': return '连接';
-			case 'pages.settings.language_label': return '语言';
-			case 'pages.settings.language_system': return '跟随系统';
-			case 'pages.settings.theme_label': return '主题';
-			case 'pages.settings.theme_system': return '系统';
-			case 'pages.settings.theme_light': return '浅色';
-			case 'pages.settings.theme_dark': return '深色';
-			case 'pages.settings.dynamic_color_label': return '动态配色';
-			case 'pages.settings.dynamic_color_subtitle': return '使用系统配色（Android 12+）';
-			case 'pages.settings.rendezvous_url_label': return '中继服务器 URL';
-			case 'pages.settings.transmit_url_label': return '传输服务器 URL';
-			case 'pages.settings.code_length_label': return '验证码长度';
-			case 'pages.settings.accent_color_label': return '强调色';
-			case 'pages.settings.reset_to_default': return '恢复默认设置';
-			case 'pages.settings.app_version_label': return '应用版本';
-			default: return null;
-		}
+		return switch (path) {
+			'common.page_titles.settings' => '设置',
+			'common.page_titles.send' => '发送文件',
+			'common.page_titles.receive' => '接收文件',
+			'common.navbar.send' => '发送',
+			'common.navbar.receive' => '接收',
+			'common.navbar.settings' => '设置',
+			'common.generic_error' => '发生了错误',
+			'common.generic_acknowledge' => '确定',
+			'common.cancel' => '取消',
+			'pages.send.send_file' => '发送文件',
+			'pages.send.send_folder' => '发送文件夹',
+			'pages.send.permission_denied' => '发送文件夹需要权限',
+			'pages.send.abort_transfer_title' => '中止文件传输？',
+			'pages.send.abort_transfer_message' => '你确定要中止当前的文件传输吗？',
+			'pages.send.abort_transfer_yes' => '中止',
+			'pages.send.abort_transfer_no' => '继续',
+			'pages.send.zip_failed' => '创建压缩文件时出错',
+			'pages.send.clipboard_copied' => '代码已复制到剪贴板',
+			'pages.send.status_waiting' => '等待接收方',
+			'pages.send.status_transferring' => '正在传输文件',
+			'pages.send.connection_info' => ({required Object type}) => '传输方式：${type}',
+			'pages.send.status_initializing' => '正在初始化传输',
+			'pages.send.status_zipping' => '正在创建压缩包',
+			'pages.send.status_zipping_progress' => ({required Object progress}) => '压缩中：${progress}',
+			'pages.send.status_starting_transfer' => '开始传输',
+			'pages.receive.code_input_hint' => '输入代码',
+			'pages.receive.receive_button' => '接收文件',
+			'pages.receive.status_connecting' => '正在连接…',
+			'pages.receive.status_transferring' => '正在传输文件',
+			'pages.receive.status_finished' => ({required Object name}) => '已接收文件：${name}',
+			'pages.settings.general_header' => '通用',
+			'pages.settings.appearance_header' => '外观',
+			'pages.settings.connection_header' => '连接',
+			'pages.settings.language_label' => '语言',
+			'pages.settings.language_system' => '跟随系统',
+			'pages.settings.theme_label' => '主题',
+			'pages.settings.theme_system' => '系统',
+			'pages.settings.theme_light' => '浅色',
+			'pages.settings.theme_dark' => '深色',
+			'pages.settings.dynamic_color_label' => '动态配色',
+			'pages.settings.dynamic_color_subtitle' => '使用系统配色（Android 12+）',
+			'pages.settings.rendezvous_url_label' => '中继服务器 URL',
+			'pages.settings.transmit_url_label' => '传输服务器 URL',
+			'pages.settings.code_length_label' => '验证码长度',
+			'pages.settings.accent_color_label' => '强调色',
+			'pages.settings.reset_to_default' => '恢复默认设置',
+			'pages.settings.app_version_label' => '应用版本',
+			_ => null,
+		};
 	}
 }
-

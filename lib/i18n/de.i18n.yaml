@@ -52,4 +52,6 @@ pages:
     code_length_label: 'Code-Länge'
     accent_color_label: 'Akzentfarbe'
     reset_to_default: 'Auf Standard zurücksetzen'
+    keep_screen_on_label: 'Bildschirm eingeschaltet lassen'
+    keep_screen_on_subtitle: 'Ruhezustand während der Übertragung verhindern'
     app_version_label: 'App-Version'

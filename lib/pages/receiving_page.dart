@@ -44,6 +44,9 @@ class _ReceivingPageState extends State<ReceivingPage> {
   @override
   void initState() {
     super.initState();
+    if (_prefs.keepScreenOn) {
+      unawaited(PlatformChannel.setKeepScreenOn(true));
+    }
     startReceiving();
   }
 
@@ -63,6 +66,7 @@ class _ReceivingPageState extends State<ReceivingPage> {
   void dispose() {
     _cancelToken?.cancel();
     _cancelToken?.dispose();
+    unawaited(PlatformChannel.setKeepScreenOn(false));
     unawaited(_transferSubscription?.cancel());
     unawaited(_cleanupStagingFolder());
     super.dispose();
@@ -166,6 +170,7 @@ class _ReceivingPageState extends State<ReceivingPage> {
                 fileName: savedName.isNotEmpty ? savedName : 'download',
               );
             } on PlatformException catch (err) {
+              unawaited(PlatformChannel.setKeepScreenOn(false));
               getLogger().e('Failed to save download: ${err.message}');
               if (mounted) {
                 Navigator.of(context).pop();
@@ -176,6 +181,7 @@ class _ReceivingPageState extends State<ReceivingPage> {
               }
               return;
             } catch (err) {
+              unawaited(PlatformChannel.setKeepScreenOn(false));
               getLogger().e('Failed to save download: $err');
               if (mounted) {
                 Navigator.of(context).pop();
@@ -190,6 +196,7 @@ class _ReceivingPageState extends State<ReceivingPage> {
             }
           }
 
+          unawaited(PlatformChannel.setKeepScreenOn(false));
           if (!mounted) return;
           setState(() {
             transferring = false;

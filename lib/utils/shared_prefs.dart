@@ -11,6 +11,7 @@ const String _kSettingAccentColor = 'setting_accent_color';
 const String _kSettingRendezvousUrl = 'setting_rendezvous_url';
 const String _kSettingTransitUrl = 'setting_transmit_url';
 const String _kSettingCodeLength = 'setting_code_length';
+const String _kSettingKeepScreenOn = 'setting_keep_screen_on';
 
 class SharedPrefs {
   late final SharedPreferences _sharedPrefs;
@@ -28,6 +29,7 @@ class SharedPrefs {
   final ValueNotifier<bool> dynamicColorNotifier = ValueNotifier(true);
   final ValueNotifier<Color> accentColorNotifier =
       ValueNotifier(Colors.blueGrey);
+  final ValueNotifier<bool> keepScreenOnNotifier = ValueNotifier(true);
 
   Future<void> init() async {
     _sharedPrefs = await SharedPreferences.getInstance();
@@ -37,6 +39,7 @@ class SharedPrefs {
     _loadLanguage();
     _loadDynamicColor();
     _loadAccentColor();
+    _loadKeepScreenOn();
   }
 
   // --- Theme Mode ---
@@ -133,5 +136,19 @@ class SharedPrefs {
 
   set codeLength(int value) {
     unawaited(_sharedPrefs.setInt(_kSettingCodeLength, value));
+  }
+
+  // --- Keep Screen On ---
+  bool get keepScreenOn {
+    return _sharedPrefs.getBool(_kSettingKeepScreenOn) ?? true;
+  }
+
+  set keepScreenOn(bool value) {
+    _sharedPrefs.setBool(_kSettingKeepScreenOn, value);
+    keepScreenOnNotifier.value = value;
+  }
+
+  void _loadKeepScreenOn() {
+    keepScreenOnNotifier.value = keepScreenOn;
   }
 }

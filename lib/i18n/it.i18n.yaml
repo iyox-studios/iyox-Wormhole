@@ -52,4 +52,6 @@ pages:
     code_length_label: 'Lunghezza del Codice'
     accent_color_label: 'Colore di Accento'
     reset_to_default: 'Resetta al Default'
+    keep_screen_on_label: 'Mantieni schermo acceso'
+    keep_screen_on_subtitle: 'Impedisci lo spegnimento dello schermo durante i trasferimenti'
     app_version_label: 'Versione App'

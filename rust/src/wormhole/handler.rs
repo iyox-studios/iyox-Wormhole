@@ -1,7 +1,6 @@
 use std::rc::Rc;
 
-use async_std::sync::{Arc, Condvar, Mutex};
-use futures::future::BoxFuture;
+use futures::future::{pending, BoxFuture};
 use futures::FutureExt;
 use magic_wormhole::transit::{ConnectionType, TransitInfo};
 use crate::api::{Events, TUpdate, Value};
@@ -12,15 +11,7 @@ use crate::frb_generated::StreamSink;
 
 /// generate dummy implementation for cancel handler
 pub fn gen_handler_dummy<'a>() -> BoxFuture<'a, ()> {
-    let notifier = Arc::new((Mutex::new(false), Condvar::new()));
-    return async move {
-        let (lock, cvar) = &*notifier;
-        let mut started = lock.lock().await;
-        while !*started {
-            started = cvar.wait(started).await;
-        }
-    }
-    .boxed();
+    pending().boxed()
 }
 
 /// generate new transithandler which callbacks connectiontype through streamsink

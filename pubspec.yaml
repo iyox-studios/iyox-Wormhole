@@ -4,7 +4,7 @@ homepage: https://github.com/iyox-studios/iyox-Wormhole/
 publish_to: none
 environment:
   sdk: ">=3.6.0 <4.0.0"
-  flutter: 3.27.4
+  flutter: 3.50.3
 description: Mobile Client for the magic-wormhole protocol
 dependencies:
   animations: ^2.0.11
@@ -19,7 +19,7 @@ dependencies:
   flutter_localizations:
     sdk: flutter
   flutter_localized_locales: ^2.0.5
-  flutter_rust_bridge: 2.8.0
+  flutter_rust_bridge: 2.13.0
   flutter_svg: ^2.0.17
   freezed_annotation: ^2.4.4
   go_router: ^14.8.1

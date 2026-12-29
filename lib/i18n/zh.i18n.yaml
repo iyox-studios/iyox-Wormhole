@@ -10,6 +10,9 @@ common:
   generic_error: '发生了错误'
   generic_acknowledge: '确定'
   cancel: '取消'
+  connection_direct: '直连'
+  connection_relay: '中继'
+  transfer_eta: '$speed • 剩余约 $eta'
 
 pages:
   send:

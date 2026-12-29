@@ -10,6 +10,9 @@ common:
   generic_error: 'Něco se nepovedlo'
   generic_acknowledge: 'OK'
   cancel: 'Zrušit'
+  connection_direct: 'Přímé'
+  connection_relay: 'Relay'
+  transfer_eta: '$speed • zbývá ~$eta'
 
 pages:
   send:

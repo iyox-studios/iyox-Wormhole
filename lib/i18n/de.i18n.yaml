@@ -10,6 +10,9 @@ common:
   generic_error: 'Etwas ist schiefgelaufen'
   generic_acknowledge: 'Ok'
   cancel: 'Abbrechen'
+  connection_direct: 'Direkt'
+  connection_relay: 'Relay'
+  transfer_eta: '$speed • ~$eta verbleibend'
 
 pages:
   send:

@@ -55,6 +55,9 @@ class _Translations$common$cs extends Translations$common$en {
 	@override String get generic_error => 'Něco se nepovedlo';
 	@override String get generic_acknowledge => 'OK';
 	@override String get cancel => 'Zrušit';
+	@override String get connection_direct => 'Přímé';
+	@override String get connection_relay => 'Relay';
+	@override String transfer_eta({required Object speed, required Object eta}) => '${speed} • zbývá ~${eta}';
 }
 
 // Path: pages
@@ -177,6 +180,9 @@ extension on TranslationsCs {
 			'common.generic_error' => 'Něco se nepovedlo',
 			'common.generic_acknowledge' => 'OK',
 			'common.cancel' => 'Zrušit',
+			'common.connection_direct' => 'Přímé',
+			'common.connection_relay' => 'Relay',
+			'common.transfer_eta' => ({required Object speed, required Object eta}) => '${speed} • zbývá ~${eta}',
 			'pages.send.send_file' => 'Odeslat soubor',
 			'pages.send.send_folder' => 'Odeslat složku',
 			'pages.send.permission_denied' => 'Pro odeslání složek je potřeba oprávnění',

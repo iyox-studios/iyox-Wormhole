@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:math';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -14,17 +13,11 @@ import 'package:iyox_wormhole/utils/error_dialog.dart';
 import 'package:iyox_wormhole/utils/logger.dart';
 import 'package:iyox_wormhole/utils/platform_channel.dart';
 import 'package:iyox_wormhole/utils/shared_prefs.dart';
+import 'package:iyox_wormhole/utils/transfer_progress.dart';
 import 'package:iyox_wormhole/utils/type_helpers.dart';
 import 'package:iyox_wormhole/utils/zip.dart';
 import 'package:pick_or_save/pick_or_save.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-
-String formatBytes(int bytes, int decimals) {
-  if (bytes <= 0) return '0 B';
-  const suffixes = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
-  var i = (log(bytes) / log(1024)).floor();
-  return '${(bytes / pow(1024, i)).toStringAsFixed(decimals)} ${suffixes[i]}';
-}
 
 class SendingPage extends StatefulWidget {
   const SendingPage({super.key, required this.files, required this.isFolder, required this.launchedByIntent});
@@ -44,10 +37,14 @@ class _SendingPageState extends State<SendingPage> {
   StreamSubscription<ZipProgress>? _zipSubscription;
   CancelToken? _cancelToken;
 
+  final _progressTracker = TransferProgressTracker();
+
   String codeText = '';
   double? shareProgress;
   int? totalShareSize;
   String humanReadableTotalSize = '';
+  String sizeProgressText = '';
+  String speedEtaText = '';
   String? zipFilePath;
   bool isZipping = false;
   double zipProgress = 0.0;
@@ -185,12 +182,15 @@ class _SendingPageState extends State<SendingPage> {
             final total = e.getValue();
             totalShareSize = total is int ? total : 0;
             humanReadableTotalSize = formatBytes(totalShareSize ?? 0, 2);
+            sizeProgressText = humanReadableTotalSize;
           });
           break;
         case Events.startTransfer:
+          _progressTracker.start();
           setState(() {
             codeText = '';
             shareProgress = 0;
+            speedEtaText = '';
             statusMessage = t.pages.send.status_transferring;
           });
           break;
@@ -199,6 +199,9 @@ class _SendingPageState extends State<SendingPage> {
             final sent = e.getValue();
             if (totalShareSize != null && totalShareSize! > 0 && sent is int) {
               shareProgress = sent / totalShareSize!.toDouble();
+              final stats = _progressTracker.update(sent, totalShareSize!);
+              sizeProgressText = stats.formatSizeProgress();
+              speedEtaText = stats.formatSpeedAndEta(t);
             } else {
               shareProgress = 0.0;
             }
@@ -236,7 +239,11 @@ class _SendingPageState extends State<SendingPage> {
           if (e.value is Value_ConnectionType) {
             final connectionType = e.value as Value_ConnectionType;
             setState(() {
-              connectionTypeInfo = t.pages.send.connection_info(type: connectionType.field1);
+              connectionTypeInfo = formatConnectionInfo(
+                connectionType.field0,
+                connectionType.field1,
+                t,
+              );
             });
           }
           break;
@@ -320,7 +327,10 @@ class _SendingPageState extends State<SendingPage> {
               : codeText == ''
                   ? _TransferProgressIndicator(
                       shareProgress: shareProgress,
-                      totalSize: humanReadableTotalSize,
+                      totalSize: sizeProgressText.isNotEmpty
+                          ? sizeProgressText
+                          : humanReadableTotalSize,
+                      speedEta: speedEtaText,
                       connectionInfo: connectionTypeInfo,
                       statusMessage: statusMessage,
                     )
@@ -377,12 +387,14 @@ class _ZippingIndicator extends StatelessWidget {
 class _TransferProgressIndicator extends StatelessWidget {
   final double? shareProgress;
   final String totalSize;
+  final String speedEta;
   final String connectionInfo;
   final String statusMessage;
 
   const _TransferProgressIndicator({
     this.shareProgress,
     required this.totalSize,
+    required this.speedEta,
     required this.connectionInfo,
     required this.statusMessage,
   });
@@ -394,7 +406,8 @@ class _TransferProgressIndicator extends StatelessWidget {
       child: Column(
         mainAxisAlignment: MainAxisAlignment.center,
         children: [
-          Text(totalSize, style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
+          if (totalSize.isNotEmpty)
+            Text(totalSize, style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
           const SizedBox(height: 15),
           LinearProgressIndicator(
             value: shareProgress,
@@ -403,6 +416,10 @@ class _TransferProgressIndicator extends StatelessWidget {
           ),
           const SizedBox(height: 15),
           Text(statusMessage, style: Theme.of(context).textTheme.bodyMedium, textAlign: TextAlign.center),
+          if (speedEta.isNotEmpty) ...[
+            const SizedBox(height: 5),
+            Text(speedEta, style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
+          ],
           if (connectionInfo.isNotEmpty) ...[
             const SizedBox(height: 5),
             Text(connectionInfo, style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),

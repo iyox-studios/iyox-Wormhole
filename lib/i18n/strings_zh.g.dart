@@ -55,6 +55,9 @@ class _Translations$common$zh extends Translations$common$en {
 	@override String get generic_error => '发生了错误';
 	@override String get generic_acknowledge => '确定';
 	@override String get cancel => '取消';
+	@override String get connection_direct => '直连';
+	@override String get connection_relay => '中继';
+	@override String transfer_eta({required Object speed, required Object eta}) => '${speed} • 剩余约 ${eta}';
 }
 
 // Path: pages
@@ -177,6 +180,9 @@ extension on TranslationsZh {
 			'common.generic_error' => '发生了错误',
 			'common.generic_acknowledge' => '确定',
 			'common.cancel' => '取消',
+			'common.connection_direct' => '直连',
+			'common.connection_relay' => '中继',
+			'common.transfer_eta' => ({required Object speed, required Object eta}) => '${speed} • 剩余约 ${eta}',
 			'pages.send.send_file' => '发送文件',
 			'pages.send.send_folder' => '发送文件夹',
 			'pages.send.permission_denied' => '发送文件夹需要权限',

@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:iyox_wormhole/i18n/strings.g.dart';
-import 'package:iyox_wormhole/pages/sending_page.dart';
 import 'package:iyox_wormhole/rust/api.dart';
 import 'package:iyox_wormhole/rust/wormhole/types/events.dart';
 import 'package:iyox_wormhole/rust/wormhole/types/t_update.dart';
@@ -14,6 +13,7 @@ import 'package:iyox_wormhole/utils/logger.dart';
 import 'package:iyox_wormhole/utils/paths.dart';
 import 'package:iyox_wormhole/utils/platform_channel.dart';
 import 'package:iyox_wormhole/utils/shared_prefs.dart';
+import 'package:iyox_wormhole/utils/transfer_progress.dart';
 import 'package:iyox_wormhole/utils/type_helpers.dart';
 
 class ReceivingPage extends StatefulWidget {
@@ -28,10 +28,13 @@ class ReceivingPage extends StatefulWidget {
 class _ReceivingPageState extends State<ReceivingPage> {
   int totalReceiveBytes = 0;
   String humanReadableTotalSize = '';
+  String sizeProgressText = '';
+  String speedEtaText = '';
   int receivedBytes = 0;
   bool transferring = false;
   bool downloadStarted = false;
   final _prefs = SharedPrefs();
+  final _progressTracker = TransferProgressTracker();
   StreamSubscription<TUpdate>? _transferSubscription;
   CancelToken? _cancelToken;
   String fileName = '';
@@ -154,8 +157,10 @@ class _ReceivingPageState extends State<ReceivingPage> {
       debugPrint(e.event.toString());
       switch (e.event) {
         case Events.startTransfer:
+          _progressTracker.start();
           setState(() {
             downloadStarted = true;
+            speedEtaText = '';
             statusMessage = t.pages.receive.status_transferring;
           });
           break;
@@ -202,6 +207,8 @@ class _ReceivingPageState extends State<ReceivingPage> {
             transferring = false;
             isFinished = true;
             fileName = savedName;
+            sizeProgressText = humanReadableTotalSize;
+            speedEtaText = '';
             statusMessage = t.pages.receive.status_finished(
               name: savedName.isNotEmpty ? savedName : 'Unknown',
             );
@@ -211,6 +218,12 @@ class _ReceivingPageState extends State<ReceivingPage> {
         case Events.sent:
           setState(() {
             receivedBytes = e.getValue() as int;
+            if (totalReceiveBytes > 0) {
+              final stats =
+                  _progressTracker.update(receivedBytes, totalReceiveBytes);
+              sizeProgressText = stats.formatSizeProgress();
+              speedEtaText = stats.formatSpeedAndEta(t);
+            }
           });
           break;
         case Events.total:
@@ -218,6 +231,7 @@ class _ReceivingPageState extends State<ReceivingPage> {
             final totalValue = e.getValue();
             totalReceiveBytes = totalValue is int ? totalValue : 0;
             humanReadableTotalSize = formatBytes(totalReceiveBytes, 2);
+            sizeProgressText = humanReadableTotalSize;
           });
           break;
 
@@ -247,7 +261,11 @@ class _ReceivingPageState extends State<ReceivingPage> {
           if (e.value is Value_ConnectionType) {
             final connectionType = e.value as Value_ConnectionType;
             setState(() {
-              connectionTypeInfo = connectionType.field1;
+              connectionTypeInfo = formatConnectionInfo(
+                connectionType.field0,
+                connectionType.field1,
+                t,
+              );
             });
           }
           break;
@@ -261,6 +279,8 @@ class _ReceivingPageState extends State<ReceivingPage> {
   @override
   Widget build(BuildContext context) {
     final t = Translations.of(context);
+    final displayedSize =
+        sizeProgressText.isNotEmpty ? sizeProgressText : humanReadableTotalSize;
     return Scaffold(
       body: PopScope(
         canPop: isFinished || !transferring,
@@ -282,8 +302,8 @@ class _ReceivingPageState extends State<ReceivingPage> {
               children: <Widget>[
                 if (fileName.isNotEmpty)
                   Text(fileName, style: Theme.of(context).textTheme.titleMedium, textAlign: TextAlign.center),
-                if (humanReadableTotalSize.isNotEmpty)
-                  Text(humanReadableTotalSize, style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
+                if (displayedSize.isNotEmpty)
+                  Text(displayedSize, style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
                 const SizedBox(height: 15),
                 if (!isFinished)
                   LinearProgressIndicator(
@@ -293,6 +313,10 @@ class _ReceivingPageState extends State<ReceivingPage> {
                   ),
                 const SizedBox(height: 15),
                 Text(statusMessage, style: Theme.of(context).textTheme.bodyMedium, textAlign: TextAlign.center),
+                if (speedEtaText.isNotEmpty && !isFinished) ...[
+                  const SizedBox(height: 5),
+                  Text(speedEtaText, style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
+                ],
                 if (connectionTypeInfo.isNotEmpty && !isFinished) ...[
                   const SizedBox(height: 5),
                   Text(connectionTypeInfo, style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),

@@ -55,6 +55,9 @@ class _Translations$common$it extends Translations$common$en {
 	@override String get generic_error => 'Qualcosa è andato storto';
 	@override String get generic_acknowledge => 'Ok';
 	@override String get cancel => 'Annulla';
+	@override String get connection_direct => 'Diretto';
+	@override String get connection_relay => 'Relay';
+	@override String transfer_eta({required Object speed, required Object eta}) => '${speed} • ~${eta} rimanenti';
 }
 
 // Path: pages
@@ -177,6 +180,9 @@ extension on TranslationsIt {
 			'common.generic_error' => 'Qualcosa è andato storto',
 			'common.generic_acknowledge' => 'Ok',
 			'common.cancel' => 'Annulla',
+			'common.connection_direct' => 'Diretto',
+			'common.connection_relay' => 'Relay',
+			'common.transfer_eta' => ({required Object speed, required Object eta}) => '${speed} • ~${eta} rimanenti',
 			'pages.send.send_file' => 'Invia file',
 			'pages.send.send_folder' => 'Invia cartella',
 			'pages.send.permission_denied' => 'È richiesto il permesso per inviare cartelle',

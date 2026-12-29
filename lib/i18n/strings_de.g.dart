@@ -55,6 +55,9 @@ class _Translations$common$de extends Translations$common$en {
 	@override String get generic_error => 'Etwas ist schiefgelaufen';
 	@override String get generic_acknowledge => 'Ok';
 	@override String get cancel => 'Abbrechen';
+	@override String get connection_direct => 'Direkt';
+	@override String get connection_relay => 'Relay';
+	@override String transfer_eta({required Object speed, required Object eta}) => '${speed} • ~${eta} verbleibend';
 }
 
 // Path: pages
@@ -177,6 +180,9 @@ extension on TranslationsDe {
 			'common.generic_error' => 'Etwas ist schiefgelaufen',
 			'common.generic_acknowledge' => 'Ok',
 			'common.cancel' => 'Abbrechen',
+			'common.connection_direct' => 'Direkt',
+			'common.connection_relay' => 'Relay',
+			'common.transfer_eta' => ({required Object speed, required Object eta}) => '${speed} • ~${eta} verbleibend',
 			'pages.send.send_file' => 'Datei Senden',
 			'pages.send.send_folder' => 'Ordner Senden',
 			'pages.send.permission_denied' => 'Berechtigung benötigt, um Ordner zu senden',

@@ -63,6 +63,15 @@ class Translations$common$en {
 
 	/// en: 'Cancel'
 	String get cancel => 'Cancel';
+
+	/// en: 'Direct'
+	String get connection_direct => 'Direct';
+
+	/// en: 'Relay'
+	String get connection_relay => 'Relay';
+
+	/// en: '$speed • ~$eta left'
+	String transfer_eta({required Object speed, required Object eta}) => '${speed} • ~${eta} left';
 }
 
 // Path: pages
@@ -277,6 +286,9 @@ extension on Translations {
 			'common.generic_error' => 'Something went wrong',
 			'common.generic_acknowledge' => 'Ok',
 			'common.cancel' => 'Cancel',
+			'common.connection_direct' => 'Direct',
+			'common.connection_relay' => 'Relay',
+			'common.transfer_eta' => ({required Object speed, required Object eta}) => '${speed} • ~${eta} left',
 			'pages.send.send_file' => 'Send file',
 			'pages.send.send_folder' => 'Send folder',
 			'pages.send.permission_denied' => 'Permission required to send folders',

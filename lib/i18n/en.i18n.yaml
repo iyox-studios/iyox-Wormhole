@@ -10,6 +10,9 @@ common:
   generic_error: 'Something went wrong'
   generic_acknowledge: 'Ok'
   cancel: 'Cancel'
+  connection_direct: 'Direct'
+  connection_relay: 'Relay'
+  transfer_eta: '$speed • ~$eta left'
 
 pages:
   send:

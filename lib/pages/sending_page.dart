@@ -41,6 +41,7 @@ class _SendingPageState extends State<SendingPage> {
   final _prefs = SharedPrefs();
   StreamSubscription<TUpdate>? _transferSubscription;
   StreamSubscription<ZipProgress>? _zipSubscription;
+  CancelToken? _cancelToken;
 
   String codeText = '';
   double? shareProgress;
@@ -139,11 +140,15 @@ class _SendingPageState extends State<SendingPage> {
       transitUrl: _prefs.transitUrl,
     );
 
+    final cancelToken = CancelToken();
+    _cancelToken = cancelToken;
+
     Stream<TUpdate> stream = sendFiles(
       name: files.first.split('/').last,
       filePaths: files,
       codeLength: codeLength,
       serverConfig: serverConfig,
+      cancel: cancelToken,
     );
 
     _transferSubscription = stream.listen((e) async {
@@ -252,6 +257,8 @@ class _SendingPageState extends State<SendingPage> {
 
   @override
   void dispose() {
+    _cancelToken?.cancel();
+    _cancelToken?.dispose();
     _transferSubscription?.cancel();
     _zipSubscription?.cancel();
     super.dispose();
@@ -275,6 +282,7 @@ class _SendingPageState extends State<SendingPage> {
           }
           final bool shouldPop = await _showBackDialog() ?? false;
           if (context.mounted && shouldPop) {
+            _cancelToken?.cancel();
             if (widget.launchedByIntent) {
               await SystemNavigator.pop();
             } else {

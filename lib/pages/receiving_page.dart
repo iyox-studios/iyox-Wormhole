@@ -31,6 +31,7 @@ class _ReceivingPageState extends State<ReceivingPage> {
   bool downloadStarted = false;
   final _prefs = SharedPrefs();
   StreamSubscription<TUpdate>? _transferSubscription;
+  CancelToken? _cancelToken;
   String fileName = '';
   String connectionTypeInfo = '';
   String statusMessage = '';
@@ -45,8 +46,39 @@ class _ReceivingPageState extends State<ReceivingPage> {
 
   @override
   void dispose() {
+    _cancelToken?.cancel();
+    _cancelToken?.dispose();
     _transferSubscription?.cancel();
     super.dispose();
+  }
+
+  Future<bool?> _showBackDialog() {
+    return showDialog<bool>(
+      context: context,
+      builder: (BuildContext context) {
+        final t = Translations.of(context);
+        return AlertDialog(
+          title: Text(t.pages.send.abort_transfer_title),
+          content: Text(t.pages.send.abort_transfer_message),
+          actions: <Widget>[
+            TextButton(
+              style: TextButton.styleFrom(textStyle: Theme.of(context).textTheme.labelLarge),
+              child: Text(t.pages.send.abort_transfer_no),
+              onPressed: () {
+                Navigator.pop(context, false);
+              },
+            ),
+            TextButton(
+              style: TextButton.styleFrom(textStyle: Theme.of(context).textTheme.labelLarge),
+              child: Text(t.pages.send.abort_transfer_yes),
+              onPressed: () {
+                Navigator.pop(context, true);
+              },
+            ),
+          ],
+        );
+      },
+    );
   }
 
   void startReceiving() async {
@@ -59,6 +91,7 @@ class _ReceivingPageState extends State<ReceivingPage> {
       return;
     }
 
+    if (!mounted) return;
     final t = Translations.of(context);
     setState(() {
       statusMessage = t.pages.receive.status_connecting;
@@ -69,7 +102,15 @@ class _ReceivingPageState extends State<ReceivingPage> {
       transitUrl: _prefs.transitUrl,
     );
 
-    final stream = requestFile(code: widget.code, storageFolder: downloadPath, serverConfig: serverConfig);
+    final cancelToken = CancelToken();
+    _cancelToken = cancelToken;
+
+    final stream = requestFile(
+      code: widget.code,
+      storageFolder: downloadPath,
+      serverConfig: serverConfig,
+      cancel: cancelToken,
+    );
 
     setState(() {
       transferring = true;
@@ -77,6 +118,7 @@ class _ReceivingPageState extends State<ReceivingPage> {
     });
 
     _transferSubscription = stream.listen((e) async {
+      if (!mounted) return;
       final t = Translations.of(context);
       debugPrint(e.event.toString());
       switch (e.event) {
@@ -139,41 +181,54 @@ class _ReceivingPageState extends State<ReceivingPage> {
   Widget build(BuildContext context) {
     final t = Translations.of(context);
     return Scaffold(
-      body: Padding(
-        padding: const EdgeInsets.all(20.0),
-        child: Center(
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: <Widget>[
-              if (fileName.isNotEmpty)
-                Text(fileName, style: Theme.of(context).textTheme.titleMedium, textAlign: TextAlign.center),
-              if (humanReadableTotalSize.isNotEmpty)
-                Text(humanReadableTotalSize, style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
-              const SizedBox(height: 15),
-              if (!isFinished)
-                LinearProgressIndicator(
-                  value: downloadStarted && totalReceiveBytes > 0 ? receivedBytes / totalReceiveBytes : null,
-                  minHeight: 10,
-                  borderRadius: BorderRadius.circular(18),
-                ),
-              const SizedBox(height: 15),
-              Text(statusMessage, style: Theme.of(context).textTheme.bodyMedium, textAlign: TextAlign.center),
-              if (connectionTypeInfo.isNotEmpty && !isFinished) ...[
-                const SizedBox(height: 5),
-                Text(connectionTypeInfo, style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
+      body: PopScope(
+        canPop: isFinished || !transferring,
+        onPopInvokedWithResult: (bool didPop, Object? result) async {
+          if (didPop) {
+            return;
+          }
+          final bool shouldPop = await _showBackDialog() ?? false;
+          if (context.mounted && shouldPop) {
+            _cancelToken?.cancel();
+            Navigator.pop(context);
+          }
+        },
+        child: Padding(
+          padding: const EdgeInsets.all(20.0),
+          child: Center(
+            child: Column(
+              mainAxisAlignment: MainAxisAlignment.center,
+              children: <Widget>[
+                if (fileName.isNotEmpty)
+                  Text(fileName, style: Theme.of(context).textTheme.titleMedium, textAlign: TextAlign.center),
+                if (humanReadableTotalSize.isNotEmpty)
+                  Text(humanReadableTotalSize, style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
+                const SizedBox(height: 15),
+                if (!isFinished)
+                  LinearProgressIndicator(
+                    value: downloadStarted && totalReceiveBytes > 0 ? receivedBytes / totalReceiveBytes : null,
+                    minHeight: 10,
+                    borderRadius: BorderRadius.circular(18),
+                  ),
+                const SizedBox(height: 15),
+                Text(statusMessage, style: Theme.of(context).textTheme.bodyMedium, textAlign: TextAlign.center),
+                if (connectionTypeInfo.isNotEmpty && !isFinished) ...[
+                  const SizedBox(height: 5),
+                  Text(connectionTypeInfo, style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
+                ],
+                if (isFinished) ...[
+                  const SizedBox(height: 20),
+                  ElevatedButton(
+                    onPressed: () {
+                      Navigator.of(context).pop();
+                      // Optionally, open the downloaded file/folder
+                      // if (finalFilePath != null) { ... }
+                    },
+                    child: Text(t.common.generic_acknowledge),
+                  )
+                ],
               ],
-              if (isFinished) ...[
-                const SizedBox(height: 20),
-                ElevatedButton(
-                  onPressed: () {
-                    Navigator.of(context).pop();
-                    // Optionally, open the downloaded file/folder
-                    // if (finalFilePath != null) { ... }
-                  },
-                  child: Text(t.common.generic_acknowledge),
-                )
-              ],
-            ],
+            ),
           ),
         ),
       ),

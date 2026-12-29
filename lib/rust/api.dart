@@ -10,6 +10,8 @@ import 'package:iyox_wormhole/rust/wormhole/types/events.dart';
 import 'package:iyox_wormhole/rust/wormhole/types/t_update.dart';
 import 'package:iyox_wormhole/rust/wormhole/types/value.dart';
 
+// These functions are ignored because they are not marked as `pub`: `future`, `guard`, `is_cancelled`
+
 void initBackend({required String tempFilePath}) =>
     RustLib.instance.api.crateApiInitBackend(tempFilePath: tempFilePath);
 
@@ -17,24 +19,37 @@ Stream<TUpdate> sendFiles(
         {required List<String> filePaths,
         required String name,
         required int codeLength,
-        required ServerConfig serverConfig}) =>
+        required ServerConfig serverConfig,
+        required CancelToken cancel}) =>
     RustLib.instance.api.crateApiSendFiles(
         filePaths: filePaths,
         name: name,
         codeLength: codeLength,
-        serverConfig: serverConfig);
+        serverConfig: serverConfig,
+        cancel: cancel);
 
 Stream<TUpdate> requestFile(
         {required String code,
         required String storageFolder,
-        required ServerConfig serverConfig}) =>
+        required ServerConfig serverConfig,
+        required CancelToken cancel}) =>
     RustLib.instance.api.crateApiRequestFile(
-        code: code, storageFolder: storageFolder, serverConfig: serverConfig);
+        code: code,
+        storageFolder: storageFolder,
+        serverConfig: serverConfig,
+        cancel: cancel);
 
 String defaultRendezvousUrl() =>
     RustLib.instance.api.crateApiDefaultRendezvousUrl();
 
 String defaultTransitUrl() => RustLib.instance.api.crateApiDefaultTransitUrl();
+
+// Rust type: RustOpaqueMoi<flutter_rust_bridge::for_generated::RustAutoOpaqueInner<CancelToken>>
+abstract class CancelToken implements RustOpaqueInterface {
+  void cancel();
+
+  factory CancelToken() => RustLib.instance.api.crateApiCancelTokenNew();
+}
 
 class ServerConfig {
   final String rendezvousUrl;

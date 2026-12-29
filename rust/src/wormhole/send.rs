@@ -1,14 +1,20 @@
-use std::{collections::HashMap, rc::Rc};
+use std::{collections::HashMap, fs, rc::Rc};
 
-use async_std::fs::remove_file;
 use magic_wormhole::{
-    transfer::{self, TransferError}, transit, MailboxConnection, Wormhole
+    transfer::{self, TransferError},
+    transit, MailboxConnection, Wormhole,
 };
 
-use crate::{api::{ErrorType, Events, ServerConfig, TUpdate, Value}, frb_generated::StreamSink};
+use crate::{
+    api::{CancelToken, ErrorType, Events, ServerConfig, TUpdate, Value},
+    frb_generated::StreamSink,
+};
 
-use super::{handler::{gen_handler_dummy, gen_progress_handler, gen_transit_handler}, helpers::{gen_app_config, gen_relay_hints}, zip::create_zip_file};
-
+use super::{
+    handler::{gen_progress_handler, gen_transit_handler},
+    helpers::{gen_app_config, gen_relay_hints},
+    zip::create_zip_file,
+};
 
 pub async fn send_files(
     name: String,
@@ -17,9 +23,11 @@ pub async fn send_files(
     temp_file_path: String,
     server_config: ServerConfig,
     actions: Rc<StreamSink<TUpdate>>,
+    cancel: &CancelToken,
 ) {
-    let temp_file = match create_zip_file(files, temp_file_path, actions.clone()) {
-        Ok(v) => v,
+    let temp_file = match create_zip_file(files, temp_file_path, actions.clone(), cancel) {
+        Ok(Some(v)) => v,
+        Ok(None) => return,
         Err(e) => {
             let _ = actions.add(TUpdate::new(
                 Events::Error,
@@ -35,10 +43,11 @@ pub async fn send_files(
         code_length,
         server_config,
         actions,
+        cancel,
     )
     .await;
 
-    let _ = remove_file(temp_file);
+    let _ = fs::remove_file(&temp_file);
 }
 
 pub async fn send_file(
@@ -47,7 +56,12 @@ pub async fn send_file(
     code_length: u8,
     server_config: ServerConfig,
     actions: Rc<StreamSink<TUpdate>>,
+    cancel: &CancelToken,
 ) {
+    if cancel.is_cancelled() {
+        return;
+    }
+
     // push event that we are in connection state
     let _ = actions.add(TUpdate::new(Events::Connecting, Value::Int(0)));
 
@@ -63,10 +77,13 @@ pub async fn send_file(
     };
     let appconfig = gen_app_config(&server_config);
 
-    let mailbox_connection = match MailboxConnection::create(appconfig.clone(), code_length as usize).await
+    let mailbox_connection = match cancel
+        .guard(MailboxConnection::create(appconfig.clone(), code_length as usize))
+        .await
     {
-        Ok(v) => v,
-        Err(e) => {
+        None => return,
+        Some(Ok(v)) => v,
+        Some(Err(e)) => {
             let _ = actions.add(TUpdate::new(
                 Events::Error,
                 Value::ErrorValue(ErrorType::ConnectionError, e.to_string()),
@@ -78,9 +95,10 @@ pub async fn send_file(
     let code = mailbox_connection.code();
     let _ = actions.add(TUpdate::new(Events::Code, Value::String(code.to_string())));
 
-    let wormhole = match Wormhole::connect(mailbox_connection).await {
-        Ok(v) => v,
-        Err(e) => {
+    let wormhole = match cancel.guard(Wormhole::connect(mailbox_connection)).await {
+        None => return,
+        Some(Ok(v)) => v,
+        Some(Err(e)) => {
             let _ = actions.add(TUpdate::new(
                 Events::Error,
                 Value::ErrorValue(ErrorType::TransferConnectionError, e.to_string()),
@@ -89,25 +107,29 @@ pub async fn send_file(
         }
     };
 
-    match Box::pin(send(
+    let result = Box::pin(send(
         wormhole,
         relay_hints,
         file_path.as_str(),
         file_name.as_str(),
         transit::Abilities::ALL,
         Rc::clone(&actions),
+        cancel,
     ))
-    .await
-    {
-        Ok(_) => (),
-        Err(e) => {
-            let _ = actions.add(TUpdate::new(
-                Events::Error,
-                Value::ErrorValue(ErrorType::TransferError, e.to_string()),
-            ));
-            return;
-        }
-    };
+    .await;
+
+    // magic-wormhole notifies the peer and returns Ok when cancelled
+    if cancel.is_cancelled() {
+        return;
+    }
+
+    if let Err(e) = result {
+        let _ = actions.add(TUpdate::new(
+            Events::Error,
+            Value::ErrorValue(ErrorType::TransferError, e.to_string()),
+        ));
+        return;
+    }
 
     let _ = actions.add(TUpdate::new(Events::Finished, Value::String(file_name)));
 }
@@ -119,8 +141,8 @@ async fn send(
     file_name: &str,
     transit_abilities: transit::Abilities,
     actions: Rc<StreamSink<TUpdate>>,
+    cancel: &CancelToken,
 ) -> Result<(), TransferError> {
-    let handler = gen_handler_dummy();
     let transit_handler = gen_transit_handler(Rc::clone(&actions));
     let progress_handler = gen_progress_handler(Rc::clone(&actions));
 
@@ -132,7 +154,7 @@ async fn send(
         transit_abilities,
         transit_handler,
         progress_handler,
-        handler,
+        cancel.future(),
     )
     .await?;
     Ok(())

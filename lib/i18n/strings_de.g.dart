@@ -161,6 +161,8 @@ class _Translations$pages$settings$de extends Translations$pages$settings$en {
 	@override String get reset_to_default => 'Auf Standard zurücksetzen';
 	@override String get keep_screen_on_label => 'Bildschirm eingeschaltet lassen';
 	@override String get keep_screen_on_subtitle => 'Ruhezustand während der Übertragung verhindern';
+	@override String get share_app_label => 'App teilen';
+	@override String get share_all_links => 'Alle Links teilen';
 	@override String get app_version_label => 'App-Version';
 }
 
@@ -224,6 +226,8 @@ extension on TranslationsDe {
 			'pages.settings.reset_to_default' => 'Auf Standard zurücksetzen',
 			'pages.settings.keep_screen_on_label' => 'Bildschirm eingeschaltet lassen',
 			'pages.settings.keep_screen_on_subtitle' => 'Ruhezustand während der Übertragung verhindern',
+			'pages.settings.share_app_label' => 'App teilen',
+			'pages.settings.share_all_links' => 'Alle Links teilen',
 			'pages.settings.app_version_label' => 'App-Version',
 			_ => null,
 		};

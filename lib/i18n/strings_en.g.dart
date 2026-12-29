@@ -268,6 +268,12 @@ class Translations$pages$settings$en {
 	/// en: 'Prevent screen from sleeping during transfers'
 	String get keep_screen_on_subtitle => 'Prevent screen from sleeping during transfers';
 
+	/// en: 'Share App'
+	String get share_app_label => 'Share App';
+
+	/// en: 'Share all links'
+	String get share_all_links => 'Share all links';
+
 	/// en: 'App Version'
 	String get app_version_label => 'App Version';
 }
@@ -332,6 +338,8 @@ extension on Translations {
 			'pages.settings.reset_to_default' => 'Reset to default',
 			'pages.settings.keep_screen_on_label' => 'Keep Screen On',
 			'pages.settings.keep_screen_on_subtitle' => 'Prevent screen from sleeping during transfers',
+			'pages.settings.share_app_label' => 'Share App',
+			'pages.settings.share_all_links' => 'Share all links',
 			'pages.settings.app_version_label' => 'App Version',
 			_ => null,
 		};

@@ -12,7 +12,6 @@ import 'package:iyox_wormhole/utils/logger.dart';
 import 'package:iyox_wormhole/utils/paths.dart';
 import 'package:iyox_wormhole/utils/shared_prefs.dart';
 import 'package:iyox_wormhole/utils/type_helpers.dart';
-import 'package:path_provider/path_provider.dart';
 
 class ReceivingPage extends StatefulWidget {
   const ReceivingPage({super.key, required this.code});

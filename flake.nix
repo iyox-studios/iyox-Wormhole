@@ -24,8 +24,8 @@
       }: let
         ndkVersion = "28.2.13676358";
         androidComposition = pkgs.androidenv.composeAndroidPackages {
-          buildToolsVersions = ["36.0.0" "35.0.0"];
-          platformVersions = ["36" "35" "34"];
+          buildToolsVersions = ["37.0.0" "36.0.0" "35.0.0"];
+          platformVersions = ["37" "36" "35" "34"];
           abiVersions = ["armeabi-v7a" "arm64-v8a" "x86" "x86_64"];
           includeNDK = true;
           ndkVersions = [ndkVersion];

@@ -26,35 +26,47 @@ class _CodeInputState extends State<CodeInput> {
   }
 
   @override
+  void didUpdateWidget(covariant CodeInput oldWidget) {
+    super.didUpdateWidget(oldWidget);
+    if (oldWidget.controller != widget.controller) {
+      oldWidget.controller.removeListener(_updateSuggestion);
+      widget.controller.addListener(_updateSuggestion);
+    }
+  }
+
+  @override
   void dispose() {
+    widget.controller.removeListener(_updateSuggestion);
     _focusNode.dispose();
     super.dispose();
   }
 
   void _updateSuggestion() {
     final text = widget.controller.text;
+    final lastWord = text.split('-').last;
 
-    if (text.split('-').last == '') {
+    if (lastWord.isEmpty) {
       setState(() {
         _suggestion = '';
+        _textOffset = 0;
       });
       return;
     }
 
+    final lowerLastWord = lastWord.toLowerCase();
     final suggestion = wordlist.firstWhere(
-      (word) =>
-          word.toLowerCase().startsWith(text.split('-').last.toLowerCase()),
+      (word) => word.toLowerCase().startsWith(lowerLastWord),
       orElse: () => '',
     );
 
-    if (suggestion.isNotEmpty && suggestion != text) {
+    if (suggestion.isNotEmpty && suggestion.toLowerCase() != lowerLastWord) {
       final textPainter = TextPainter(
         text:
             TextSpan(text: text, style: Theme.of(context).textTheme.bodyLarge),
         textDirection: TextDirection.ltr,
       )..layout();
       setState(() {
-        _suggestion = text + suggestion.substring(text.split('-').last.length);
+        _suggestion = text + suggestion.substring(lastWord.length);
         _textOffset = textPainter.width;
       });
     } else {
@@ -105,7 +117,11 @@ class _CodeInputState extends State<CodeInput> {
                 : null,
           ),
           textInputAction: TextInputAction.done,
-          onSubmitted: (_) => _acceptSuggestion(),
+          onSubmitted: (_) {
+            if (_suggestion.isNotEmpty) {
+              _acceptSuggestion();
+            }
+          },
           onTap: () => widget.onTap(),
         ),
         if (_suggestion.isNotEmpty)

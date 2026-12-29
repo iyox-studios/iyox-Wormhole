@@ -105,14 +105,14 @@ class _Translations$pages$send$it extends Translations$pages$send$en {
 	@override String get permission_denied => 'È richiesto il permesso per inviare cartelle';
 	@override String get abort_transfer_title => 'Annullare il trasferimento dei file?';
 	@override String get abort_transfer_message => 'Vuoi annullare il trasferimento dei file in corso?';
-	@override String get abort_transfer_yes => 'Si';
+	@override String get abort_transfer_yes => 'Sì';
 	@override String get abort_transfer_no => 'No';
 	@override String get zip_failed => 'Vi è stato un errore nella creazione del file compresso ZIP';
 	@override String get clipboard_copied => 'Codice copiato nella clipboard';
 	@override String get status_waiting => 'Aspettando il destinatario';
 	@override String get status_transferring => 'Trasferendo i file';
 	@override String connection_info({required Object type}) => 'Trasferimento via: ${type}';
-	@override String get status_initializing => 'Initializzando il trasferimento';
+	@override String get status_initializing => 'Inizializzando il trasferimento';
 	@override String get status_zipping => 'Creando il file zip';
 	@override String status_zipping_progress({required Object progress}) => 'Creando il file zip: ${progress}';
 	@override String get status_starting_transfer => 'Iniziando il trasferimento';
@@ -128,8 +128,8 @@ class _Translations$pages$receive$it extends Translations$pages$receive$en {
 	@override String get code_input_hint => 'Inserisci il Codice';
 	@override String get receive_button => 'Ricevendo i File';
 	@override String get status_connecting => 'Connettendo...';
-	@override String get status_transferring => 'Trasfeendo i file';
-	@override String status_finished({required Object name}) => 'Riceivuto file: ${name}';
+	@override String get status_transferring => 'Trasferendo i file';
+	@override String status_finished({required Object name}) => 'Ricevuto file: ${name}';
 }
 
 // Path: pages.settings
@@ -180,22 +180,22 @@ extension on TranslationsIt {
 			'pages.send.permission_denied' => 'È richiesto il permesso per inviare cartelle',
 			'pages.send.abort_transfer_title' => 'Annullare il trasferimento dei file?',
 			'pages.send.abort_transfer_message' => 'Vuoi annullare il trasferimento dei file in corso?',
-			'pages.send.abort_transfer_yes' => 'Si',
+			'pages.send.abort_transfer_yes' => 'Sì',
 			'pages.send.abort_transfer_no' => 'No',
 			'pages.send.zip_failed' => 'Vi è stato un errore nella creazione del file compresso ZIP',
 			'pages.send.clipboard_copied' => 'Codice copiato nella clipboard',
 			'pages.send.status_waiting' => 'Aspettando il destinatario',
 			'pages.send.status_transferring' => 'Trasferendo i file',
 			'pages.send.connection_info' => ({required Object type}) => 'Trasferimento via: ${type}',
-			'pages.send.status_initializing' => 'Initializzando il trasferimento',
+			'pages.send.status_initializing' => 'Inizializzando il trasferimento',
 			'pages.send.status_zipping' => 'Creando il file zip',
 			'pages.send.status_zipping_progress' => ({required Object progress}) => 'Creando il file zip: ${progress}',
 			'pages.send.status_starting_transfer' => 'Iniziando il trasferimento',
 			'pages.receive.code_input_hint' => 'Inserisci il Codice',
 			'pages.receive.receive_button' => 'Ricevendo i File',
 			'pages.receive.status_connecting' => 'Connettendo...',
-			'pages.receive.status_transferring' => 'Trasfeendo i file',
-			'pages.receive.status_finished' => ({required Object name}) => 'Riceivuto file: ${name}',
+			'pages.receive.status_transferring' => 'Trasferendo i file',
+			'pages.receive.status_finished' => ({required Object name}) => 'Ricevuto file: ${name}',
 			'pages.settings.general_header' => 'Generali',
 			'pages.settings.appearance_header' => 'Aspetto',
 			'pages.settings.connection_header' => 'Connessione',

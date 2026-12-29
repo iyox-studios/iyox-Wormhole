@@ -3,7 +3,7 @@ use super::error_types::ErrorType;
 
 pub enum Value {
     /// Integer value
-    Int(i32),
+    Int(i64),
     /// String value
     String(String),
     /// Error value with message

@@ -499,6 +499,13 @@ impl SseDecode for i32 {
     }
 }
 
+impl SseDecode for i64 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
+        deserializer.cursor.read_i64::<NativeEndian>().unwrap()
+    }
+}
+
 impl SseDecode for Vec<String> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_decode(deserializer: &mut flutter_rust_bridge::for_generated::SseDeserializer) -> Self {
@@ -572,7 +579,7 @@ impl SseDecode for crate::wormhole::types::value::Value {
         let mut tag_ = <i32>::sse_decode(deserializer);
         match tag_ {
             0 => {
-                let mut var_field0 = <i32>::sse_decode(deserializer);
+                let mut var_field0 = <i64>::sse_decode(deserializer);
                 return crate::wormhole::types::value::Value::Int(var_field0);
             }
             1 => {
@@ -934,6 +941,13 @@ impl SseEncode for i32 {
     }
 }
 
+impl SseEncode for i64 {
+    // Codec=Sse (Serialization based), see doc to use other codecs
+    fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
+        serializer.cursor.write_i64::<NativeEndian>(self).unwrap();
+    }
+}
+
 impl SseEncode for Vec<String> {
     // Codec=Sse (Serialization based), see doc to use other codecs
     fn sse_encode(self, serializer: &mut flutter_rust_bridge::for_generated::SseSerializer) {
@@ -998,7 +1012,7 @@ impl SseEncode for crate::wormhole::types::value::Value {
         match self {
             crate::wormhole::types::value::Value::Int(field0) => {
                 <i32>::sse_encode(0, serializer);
-                <i32>::sse_encode(field0, serializer);
+                <i64>::sse_encode(field0, serializer);
             }
             crate::wormhole::types::value::Value::String(field0) => {
                 <i32>::sse_encode(1, serializer);

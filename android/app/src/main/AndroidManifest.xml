@@ -3,6 +3,9 @@
 
     <uses-permission android:name="android.permission.INTERNET" />
     <uses-permission android:name="android.permission.VIBRATE" />
+    <uses-permission
+        android:name="android.permission.WRITE_EXTERNAL_STORAGE"
+        android:maxSdkVersion="28" />
 
     <!-- Strip permissions merged by transitive plugins that this app does not use -->
     <uses-permission android:name="android.permission.RECORD_AUDIO" tools:node="remove" />

@@ -155,6 +155,8 @@ class _Translations$pages$settings$zh extends Translations$pages$settings$en {
 	@override String get code_length_label => '验证码长度';
 	@override String get accent_color_label => '强调色';
 	@override String get reset_to_default => '恢复默认设置';
+	@override String get keep_screen_on_label => '保持屏幕常亮';
+	@override String get keep_screen_on_subtitle => '传输期间防止屏幕自动熄灭';
 	@override String get app_version_label => '应用版本';
 }
 
@@ -212,6 +214,8 @@ extension on TranslationsZh {
 			'pages.settings.code_length_label' => '验证码长度',
 			'pages.settings.accent_color_label' => '强调色',
 			'pages.settings.reset_to_default' => '恢复默认设置',
+			'pages.settings.keep_screen_on_label' => '保持屏幕常亮',
+			'pages.settings.keep_screen_on_subtitle' => '传输期间防止屏幕自动熄灭',
 			'pages.settings.app_version_label' => '应用版本',
 			_ => null,
 		};

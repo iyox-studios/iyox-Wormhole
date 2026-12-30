@@ -155,6 +155,8 @@ class _Translations$pages$settings$cs extends Translations$pages$settings$en {
 	@override String get code_length_label => 'Délka kódu';
 	@override String get accent_color_label => 'Doplňková barva';
 	@override String get reset_to_default => 'Resetovat nastavení';
+	@override String get keep_screen_on_label => 'Ponechat obrazovku zapnutou';
+	@override String get keep_screen_on_subtitle => 'Zabránit uspání obrazovky během přenosu';
 	@override String get app_version_label => 'Verze aplikace';
 }
 
@@ -212,6 +214,8 @@ extension on TranslationsCs {
 			'pages.settings.code_length_label' => 'Délka kódu',
 			'pages.settings.accent_color_label' => 'Doplňková barva',
 			'pages.settings.reset_to_default' => 'Resetovat nastavení',
+			'pages.settings.keep_screen_on_label' => 'Ponechat obrazovku zapnutou',
+			'pages.settings.keep_screen_on_subtitle' => 'Zabránit uspání obrazovky během přenosu',
 			'pages.settings.app_version_label' => 'Verze aplikace',
 			_ => null,
 		};

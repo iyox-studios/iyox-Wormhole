@@ -22,11 +22,16 @@ class DeviceInfo {
     }
   }
 
-  bool get supportsDynamicColor {
+  int? get androidSdkInt {
     final info = _deviceInfo;
     return switch (info) {
-      AndroidDeviceInfo() => info.version.sdkInt >= 31,
-      _ => false,
+      AndroidDeviceInfo() => info.version.sdkInt,
+      _ => null,
     };
+  }
+
+  bool get supportsDynamicColor {
+    final sdkInt = androidSdkInt;
+    return sdkInt != null && sdkInt >= 31;
   }
 }

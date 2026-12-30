@@ -82,6 +82,7 @@ class _SettingsPageState extends State<SettingsPage> {
       body: ListView(
         padding: const EdgeInsets.symmetric(horizontal: 10.0),
         children: [
+          _GeneralSettingsSection(prefs: _prefs),
           _AppearanceSettingsSection(
             prefs: _prefs,
             deviceInfo: _deviceInfo,
@@ -100,6 +101,37 @@ class _SettingsPageState extends State<SettingsPage> {
           ),
         ],
       ),
+    );
+  }
+}
+
+class _GeneralSettingsSection extends StatelessWidget {
+  final SharedPrefs prefs;
+
+  const _GeneralSettingsSection({required this.prefs});
+
+  @override
+  Widget build(BuildContext context) {
+    final t = Translations.of(context);
+    return Column(
+      crossAxisAlignment: CrossAxisAlignment.start,
+      children: [
+        SettingsHeader(t.pages.settings.general_header),
+        ValueListenableBuilder<bool>(
+          valueListenable: prefs.keepScreenOnNotifier,
+          builder: (context, keepScreenOn, child) {
+            return SwitchListTile(
+              secondary: const Icon(Icons.light_mode_outlined),
+              title: Text(t.pages.settings.keep_screen_on_label),
+              subtitle: Text(t.pages.settings.keep_screen_on_subtitle),
+              value: keepScreenOn,
+              onChanged: (bool value) {
+                prefs.keepScreenOn = value;
+              },
+            );
+          },
+        ),
+      ],
     );
   }
 }

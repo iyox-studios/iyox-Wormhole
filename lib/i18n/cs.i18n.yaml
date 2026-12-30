@@ -52,4 +52,6 @@ pages:
     code_length_label: 'Délka kódu'
     accent_color_label: 'Doplňková barva'
     reset_to_default: 'Resetovat nastavení'
+    keep_screen_on_label: 'Ponechat obrazovku zapnutou'
+    keep_screen_on_subtitle: 'Zabránit uspání obrazovky během přenosu'
     app_version_label: 'Verze aplikace'

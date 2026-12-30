@@ -52,4 +52,6 @@ pages:
     code_length_label: 'Code Length'
     accent_color_label: 'Accent Color'
     reset_to_default: 'Reset to default'
+    keep_screen_on_label: 'Keep Screen On'
+    keep_screen_on_subtitle: 'Prevent screen from sleeping during transfers'
     app_version_label: 'App Version'

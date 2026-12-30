@@ -1,6 +1,8 @@
 import 'dart:async';
+import 'dart:io';
 
 import 'package:flutter/material.dart';
+import 'package:flutter/services.dart';
 import 'package:iyox_wormhole/i18n/strings.g.dart';
 import 'package:iyox_wormhole/pages/sending_page.dart';
 import 'package:iyox_wormhole/rust/api.dart';
@@ -10,6 +12,7 @@ import 'package:iyox_wormhole/rust/wormhole/types/value.dart';
 import 'package:iyox_wormhole/utils/error_dialog.dart';
 import 'package:iyox_wormhole/utils/logger.dart';
 import 'package:iyox_wormhole/utils/paths.dart';
+import 'package:iyox_wormhole/utils/platform_channel.dart';
 import 'package:iyox_wormhole/utils/shared_prefs.dart';
 import 'package:iyox_wormhole/utils/type_helpers.dart';
 
@@ -36,18 +39,36 @@ class _ReceivingPageState extends State<ReceivingPage> {
   String statusMessage = '';
   bool isFinished = false;
   String? finalFilePath;
+  String? _stagingFolder;
 
   @override
   void initState() {
     super.initState();
+    if (_prefs.keepScreenOn) {
+      unawaited(PlatformChannel.setKeepScreenOn(true));
+    }
     startReceiving();
+  }
+
+  Future<void> _cleanupStagingFolder() async {
+    final folder = _stagingFolder;
+    _stagingFolder = null;
+    if (folder == null) return;
+    try {
+      final dir = Directory(folder);
+      if (await dir.exists()) {
+        await dir.delete(recursive: true);
+      }
+    } catch (_) {}
   }
 
   @override
   void dispose() {
     _cancelToken?.cancel();
     _cancelToken?.dispose();
-    _transferSubscription?.cancel();
+    unawaited(PlatformChannel.setKeepScreenOn(false));
+    unawaited(_transferSubscription?.cancel());
+    unawaited(_cleanupStagingFolder());
     super.dispose();
   }
 
@@ -82,15 +103,26 @@ class _ReceivingPageState extends State<ReceivingPage> {
 
   void startReceiving() async {
     final downloadPath = await getDownloadPath();
+    if (Platform.isAndroid) {
+      _stagingFolder = downloadPath;
+    }
 
     if (downloadPath == null) {
       if (mounted) {
+        final t = Translations.of(context);
         Navigator.of(context).pop();
+        await showErrorDialog(
+          context: context,
+          errorMessage: t.common.generic_error,
+        );
       }
       return;
     }
 
-    if (!mounted) return;
+    if (!mounted) {
+      await _cleanupStagingFolder();
+      return;
+    }
     final t = Translations.of(context);
     setState(() {
       statusMessage = t.pages.receive.status_connecting;
@@ -128,14 +160,51 @@ class _ReceivingPageState extends State<ReceivingPage> {
           });
           break;
         case Events.finished:
-          var finishedValue = e.getValue() as String;
+          final finishedValue = e.getValue() as String;
+          var savedName = finishedValue.split('/').last;
 
-          var extractedName = finishedValue.split('/').last;
+          if (Platform.isAndroid) {
+            try {
+              savedName = await PlatformChannel.saveToDownloads(
+                sourcePath: finishedValue,
+                fileName: savedName.isNotEmpty ? savedName : 'download',
+              );
+            } on PlatformException catch (err) {
+              unawaited(PlatformChannel.setKeepScreenOn(false));
+              getLogger().e('Failed to save download: ${err.message}');
+              if (mounted) {
+                Navigator.of(context).pop();
+                await showErrorDialog(
+                  context: context,
+                  errorMessage: err.message ?? t.common.generic_error,
+                );
+              }
+              return;
+            } catch (err) {
+              unawaited(PlatformChannel.setKeepScreenOn(false));
+              getLogger().e('Failed to save download: $err');
+              if (mounted) {
+                Navigator.of(context).pop();
+                await showErrorDialog(
+                  context: context,
+                  errorMessage: err.toString(),
+                );
+              }
+              return;
+            } finally {
+              await _cleanupStagingFolder();
+            }
+          }
+
+          unawaited(PlatformChannel.setKeepScreenOn(false));
+          if (!mounted) return;
           setState(() {
             transferring = false;
             isFinished = true;
-            fileName = extractedName;
-            statusMessage = t.pages.receive.status_finished(name: extractedName.isNotEmpty ? extractedName : 'Unknown');
+            fileName = savedName;
+            statusMessage = t.pages.receive.status_finished(
+              name: savedName.isNotEmpty ? savedName : 'Unknown',
+            );
           });
           break;
 
@@ -153,8 +222,21 @@ class _ReceivingPageState extends State<ReceivingPage> {
           break;
 
         case Events.error:
-          debugPrint('Error: ${e.getValue()}');
-          final errorMessage = e.getValue()?.toString() ?? t.common.generic_error;
+          await _cleanupStagingFolder();
+          final String errorMessage;
+          if (e.value is Value_Error) {
+            final err = e.value as Value_Error;
+            getLogger().e('Native Error: ${err.field0}');
+            errorMessage = err.field0.toString();
+          } else if (e.value is Value_ErrorValue) {
+            final err = e.value as Value_ErrorValue;
+            getLogger().e('Native Error: ${err.field0}, ${err.field1}');
+            errorMessage = err.field1.isNotEmpty
+                ? '${err.field0}: ${err.field1}'
+                : err.field0.toString();
+          } else {
+            errorMessage = t.common.generic_error;
+          }
 
           if (mounted) {
             Navigator.of(context).pop();

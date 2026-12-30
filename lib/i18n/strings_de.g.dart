@@ -155,6 +155,8 @@ class _Translations$pages$settings$de extends Translations$pages$settings$en {
 	@override String get code_length_label => 'Code-Länge';
 	@override String get accent_color_label => 'Akzentfarbe';
 	@override String get reset_to_default => 'Auf Standard zurücksetzen';
+	@override String get keep_screen_on_label => 'Bildschirm eingeschaltet lassen';
+	@override String get keep_screen_on_subtitle => 'Ruhezustand während der Übertragung verhindern';
 	@override String get app_version_label => 'App-Version';
 }
 
@@ -212,6 +214,8 @@ extension on TranslationsDe {
 			'pages.settings.code_length_label' => 'Code-Länge',
 			'pages.settings.accent_color_label' => 'Akzentfarbe',
 			'pages.settings.reset_to_default' => 'Auf Standard zurücksetzen',
+			'pages.settings.keep_screen_on_label' => 'Bildschirm eingeschaltet lassen',
+			'pages.settings.keep_screen_on_subtitle' => 'Ruhezustand während der Übertragung verhindern',
 			'pages.settings.app_version_label' => 'App-Version',
 			_ => null,
 		};

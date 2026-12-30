@@ -12,6 +12,7 @@ import 'package:iyox_wormhole/rust/wormhole/types/t_update.dart';
 import 'package:iyox_wormhole/rust/wormhole/types/value.dart';
 import 'package:iyox_wormhole/utils/error_dialog.dart';
 import 'package:iyox_wormhole/utils/logger.dart';
+import 'package:iyox_wormhole/utils/platform_channel.dart';
 import 'package:iyox_wormhole/utils/shared_prefs.dart';
 import 'package:iyox_wormhole/utils/type_helpers.dart';
 import 'package:iyox_wormhole/utils/zip.dart';
@@ -56,6 +57,10 @@ class _SendingPageState extends State<SendingPage> {
   @override
   void initState() {
     super.initState();
+
+    if (_prefs.keepScreenOn) {
+      unawaited(PlatformChannel.setKeepScreenOn(true));
+    }
 
     _startSending();
   }
@@ -274,6 +279,7 @@ class _SendingPageState extends State<SendingPage> {
   void dispose() {
     _cancelToken?.cancel();
     _cancelToken?.dispose();
+    unawaited(PlatformChannel.setKeepScreenOn(false));
     _transferSubscription?.cancel();
     _zipSubscription?.cancel();
     super.dispose();

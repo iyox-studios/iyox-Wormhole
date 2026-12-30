@@ -155,6 +155,8 @@ class _Translations$pages$settings$it extends Translations$pages$settings$en {
 	@override String get code_length_label => 'Lunghezza del Codice';
 	@override String get accent_color_label => 'Colore di Accento';
 	@override String get reset_to_default => 'Resetta al Default';
+	@override String get keep_screen_on_label => 'Mantieni schermo acceso';
+	@override String get keep_screen_on_subtitle => 'Impedisci lo spegnimento dello schermo durante i trasferimenti';
 	@override String get app_version_label => 'Versione App';
 }
 
@@ -212,6 +214,8 @@ extension on TranslationsIt {
 			'pages.settings.code_length_label' => 'Lunghezza del Codice',
 			'pages.settings.accent_color_label' => 'Colore di Accento',
 			'pages.settings.reset_to_default' => 'Resetta al Default',
+			'pages.settings.keep_screen_on_label' => 'Mantieni schermo acceso',
+			'pages.settings.keep_screen_on_subtitle' => 'Impedisci lo spegnimento dello schermo durante i trasferimenti',
 			'pages.settings.app_version_label' => 'Versione App',
 			_ => null,
 		};

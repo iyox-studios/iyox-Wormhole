@@ -250,6 +250,12 @@ class Translations$pages$settings$en {
 	/// en: 'Reset to default'
 	String get reset_to_default => 'Reset to default';
 
+	/// en: 'Keep Screen On'
+	String get keep_screen_on_label => 'Keep Screen On';
+
+	/// en: 'Prevent screen from sleeping during transfers'
+	String get keep_screen_on_subtitle => 'Prevent screen from sleeping during transfers';
+
 	/// en: 'App Version'
 	String get app_version_label => 'App Version';
 }
@@ -308,6 +314,8 @@ extension on Translations {
 			'pages.settings.code_length_label' => 'Code Length',
 			'pages.settings.accent_color_label' => 'Accent Color',
 			'pages.settings.reset_to_default' => 'Reset to default',
+			'pages.settings.keep_screen_on_label' => 'Keep Screen On',
+			'pages.settings.keep_screen_on_subtitle' => 'Prevent screen from sleeping during transfers',
 			'pages.settings.app_version_label' => 'App Version',
 			_ => null,
 		};

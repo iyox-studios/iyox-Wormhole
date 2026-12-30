@@ -12,7 +12,10 @@ lint:
     dart format .
 
 buildrunner mode:
-	flutter pub run build_runner {{mode}} -d
+	flutter pub run build_runner {{mode}}
+
+slang:
+	flutter pub run slang
 
 codegen:
     flutter_rust_bridge_codegen generate

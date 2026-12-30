@@ -3,6 +3,7 @@
 ///
 // coverage:ignore-file
 // ignore_for_file: type=lint, unused_import
+// dart format off
 
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
@@ -10,27 +11,27 @@ import 'package:slang/generated.dart';
 import 'strings.g.dart';
 
 // Path: <root>
-class TranslationsCs extends Translations {
+class TranslationsCs extends Translations with BaseTranslations<AppLocale, Translations> {
 	/// You can call this constructor and build your own translation instance of this locale.
 	/// Constructing via the enum [AppLocale.build] is preferred.
 	TranslationsCs({Map<String, Node>? overrides, PluralResolver? cardinalResolver, PluralResolver? ordinalResolver, TranslationMetadata<AppLocale, Translations>? meta})
 		: assert(overrides == null, 'Set "translation_overrides: true" in order to enable this feature.'),
-		  $meta = meta ?? TranslationMetadata(
+		  _meta = meta ?? TranslationMetadata(
 		    locale: AppLocale.cs,
 		    overrides: overrides ?? {},
 		    cardinalResolver: cardinalResolver,
 		    ordinalResolver: ordinalResolver,
 		  ),
 		  super(cardinalResolver: cardinalResolver, ordinalResolver: ordinalResolver) {
-		super.$meta.setFlatMapFunction($meta.getTranslation); // copy base translations to super.$meta
-		$meta.setFlatMapFunction(_flatMapFunction);
+		_meta.setFlatMapFunction(_flatMapFunction);
 	}
 
 	/// Metadata for the translations of <cs>.
-	@override final TranslationMetadata<AppLocale, Translations> $meta;
+	final TranslationMetadata<AppLocale, Translations> _meta;
+	@override TranslationMetadata<AppLocale, Translations> get $meta => _meta;
 
 	/// Access flat map
-	@override dynamic operator[](String key) => $meta.getTranslation(key) ?? super.$meta.getTranslation(key);
+	@override dynamic operator[](String key) => _meta.getTranslation(key) ?? super[key];
 
 	late final TranslationsCs _root = this; // ignore: unused_field
 
@@ -38,39 +39,39 @@ class TranslationsCs extends Translations {
 	TranslationsCs $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsCs(meta: meta ?? this.$meta);
 
 	// Translations
-	@override late final _TranslationsCommonCs common = _TranslationsCommonCs._(_root);
-	@override late final _TranslationsPagesCs pages = _TranslationsPagesCs._(_root);
+	@override late final _Translations$common$cs common = _Translations$common$cs._(_root);
+	@override late final _Translations$pages$cs pages = _Translations$pages$cs._(_root);
 }
 
 // Path: common
-class _TranslationsCommonCs extends TranslationsCommonEn {
-	_TranslationsCommonCs._(TranslationsCs root) : this._root = root, super.internal(root);
+class _Translations$common$cs extends Translations$common$en {
+	_Translations$common$cs._(TranslationsCs root) : this._root = root, super.internal(root);
 
 	final TranslationsCs _root; // ignore: unused_field
 
 	// Translations
-	@override late final _TranslationsCommonPageTitlesCs page_titles = _TranslationsCommonPageTitlesCs._(_root);
-	@override late final _TranslationsCommonNavbarCs navbar = _TranslationsCommonNavbarCs._(_root);
+	@override late final _Translations$common$page_titles$cs page_titles = _Translations$common$page_titles$cs._(_root);
+	@override late final _Translations$common$navbar$cs navbar = _Translations$common$navbar$cs._(_root);
 	@override String get generic_error => 'Něco se nepovedlo';
 	@override String get generic_acknowledge => 'OK';
 	@override String get cancel => 'Zrušit';
 }
 
 // Path: pages
-class _TranslationsPagesCs extends TranslationsPagesEn {
-	_TranslationsPagesCs._(TranslationsCs root) : this._root = root, super.internal(root);
+class _Translations$pages$cs extends Translations$pages$en {
+	_Translations$pages$cs._(TranslationsCs root) : this._root = root, super.internal(root);
 
 	final TranslationsCs _root; // ignore: unused_field
 
 	// Translations
-	@override late final _TranslationsPagesSendCs send = _TranslationsPagesSendCs._(_root);
-	@override late final _TranslationsPagesReceiveCs receive = _TranslationsPagesReceiveCs._(_root);
-	@override late final _TranslationsPagesSettingsCs settings = _TranslationsPagesSettingsCs._(_root);
+	@override late final _Translations$pages$send$cs send = _Translations$pages$send$cs._(_root);
+	@override late final _Translations$pages$receive$cs receive = _Translations$pages$receive$cs._(_root);
+	@override late final _Translations$pages$settings$cs settings = _Translations$pages$settings$cs._(_root);
 }
 
 // Path: common.page_titles
-class _TranslationsCommonPageTitlesCs extends TranslationsCommonPageTitlesEn {
-	_TranslationsCommonPageTitlesCs._(TranslationsCs root) : this._root = root, super.internal(root);
+class _Translations$common$page_titles$cs extends Translations$common$page_titles$en {
+	_Translations$common$page_titles$cs._(TranslationsCs root) : this._root = root, super.internal(root);
 
 	final TranslationsCs _root; // ignore: unused_field
 
@@ -81,8 +82,8 @@ class _TranslationsCommonPageTitlesCs extends TranslationsCommonPageTitlesEn {
 }
 
 // Path: common.navbar
-class _TranslationsCommonNavbarCs extends TranslationsCommonNavbarEn {
-	_TranslationsCommonNavbarCs._(TranslationsCs root) : this._root = root, super.internal(root);
+class _Translations$common$navbar$cs extends Translations$common$navbar$en {
+	_Translations$common$navbar$cs._(TranslationsCs root) : this._root = root, super.internal(root);
 
 	final TranslationsCs _root; // ignore: unused_field
 
@@ -93,8 +94,8 @@ class _TranslationsCommonNavbarCs extends TranslationsCommonNavbarEn {
 }
 
 // Path: pages.send
-class _TranslationsPagesSendCs extends TranslationsPagesSendEn {
-	_TranslationsPagesSendCs._(TranslationsCs root) : this._root = root, super.internal(root);
+class _Translations$pages$send$cs extends Translations$pages$send$en {
+	_Translations$pages$send$cs._(TranslationsCs root) : this._root = root, super.internal(root);
 
 	final TranslationsCs _root; // ignore: unused_field
 
@@ -118,8 +119,8 @@ class _TranslationsPagesSendCs extends TranslationsPagesSendEn {
 }
 
 // Path: pages.receive
-class _TranslationsPagesReceiveCs extends TranslationsPagesReceiveEn {
-	_TranslationsPagesReceiveCs._(TranslationsCs root) : this._root = root, super.internal(root);
+class _Translations$pages$receive$cs extends Translations$pages$receive$en {
+	_Translations$pages$receive$cs._(TranslationsCs root) : this._root = root, super.internal(root);
 
 	final TranslationsCs _root; // ignore: unused_field
 
@@ -132,8 +133,8 @@ class _TranslationsPagesReceiveCs extends TranslationsPagesReceiveEn {
 }
 
 // Path: pages.settings
-class _TranslationsPagesSettingsCs extends TranslationsPagesSettingsEn {
-	_TranslationsPagesSettingsCs._(TranslationsCs root) : this._root = root, super.internal(root);
+class _Translations$pages$settings$cs extends Translations$pages$settings$en {
+	_Translations$pages$settings$cs._(TranslationsCs root) : this._root = root, super.internal(root);
 
 	final TranslationsCs _root; // ignore: unused_field
 
@@ -157,60 +158,62 @@ class _TranslationsPagesSettingsCs extends TranslationsPagesSettingsEn {
 	@override String get app_version_label => 'Verze aplikace';
 }
 
-/// Flat map(s) containing all translations.
+/// The flat map containing all translations for locale <cs>.
 /// Only for edge cases! For simple maps, use the map function of this library.
+///
+/// The Dart AOT compiler has issues with very large switch statements,
+/// so the map is split into smaller functions (512 entries each).
 extension on TranslationsCs {
 	dynamic _flatMapFunction(String path) {
-		switch (path) {
-			case 'common.page_titles.settings': return 'Nastavení';
-			case 'common.page_titles.send': return 'Odeslat soubor';
-			case 'common.page_titles.receive': return 'Přijmout soubor';
-			case 'common.navbar.send': return 'Odeslat';
-			case 'common.navbar.receive': return 'Přijmout';
-			case 'common.navbar.settings': return 'Nastavení';
-			case 'common.generic_error': return 'Něco se nepovedlo';
-			case 'common.generic_acknowledge': return 'OK';
-			case 'common.cancel': return 'Zrušit';
-			case 'pages.send.send_file': return 'Odeslat soubor';
-			case 'pages.send.send_folder': return 'Odeslat složku';
-			case 'pages.send.permission_denied': return 'Pro odeslání složek je potřeba oprávnění';
-			case 'pages.send.abort_transfer_title': return 'Zrušit probíhající přenos?';
-			case 'pages.send.abort_transfer_message': return 'Opravdu chcete zrušit aktuálně běžící přenos souboru?';
-			case 'pages.send.abort_transfer_yes': return 'Ano';
-			case 'pages.send.abort_transfer_no': return 'Ne';
-			case 'pages.send.zip_failed': return 'Při vytváření ZIP archivu došlo k chybě';
-			case 'pages.send.clipboard_copied': return 'Kód byl zkopírován do schránky';
-			case 'pages.send.status_waiting': return 'Čeká se na příjemce';
-			case 'pages.send.status_transferring': return 'Probíhá přenos';
-			case 'pages.send.connection_info': return ({required Object type}) => 'Přenos přes: ${type}';
-			case 'pages.send.status_initializing': return 'Přenos se připravuje';
-			case 'pages.send.status_zipping': return 'Vytváření ZIP archivu';
-			case 'pages.send.status_zipping_progress': return ({required Object progress}) => 'Vytváření ZIP: ${progress}';
-			case 'pages.send.status_starting_transfer': return 'Zahajování přenosu';
-			case 'pages.receive.code_input_hint': return 'Zadejte kód';
-			case 'pages.receive.receive_button': return 'Přijmout soubor';
-			case 'pages.receive.status_connecting': return 'Připojování...';
-			case 'pages.receive.status_transferring': return 'Přenášení souboru';
-			case 'pages.receive.status_finished': return ({required Object name}) => 'Přijatý soubor: ${name}';
-			case 'pages.settings.general_header': return 'Obecné';
-			case 'pages.settings.appearance_header': return 'Vzhled';
-			case 'pages.settings.connection_header': return 'Připojení';
-			case 'pages.settings.language_label': return 'Jazyk';
-			case 'pages.settings.language_system': return 'Výchozí (systém)';
-			case 'pages.settings.theme_label': return 'Vzhled';
-			case 'pages.settings.theme_system': return 'Dle nastavení systému';
-			case 'pages.settings.theme_light': return 'Světlý';
-			case 'pages.settings.theme_dark': return 'Tmavý';
-			case 'pages.settings.dynamic_color_label': return 'Paleta barev';
-			case 'pages.settings.dynamic_color_subtitle': return 'Použít systémové barvy (Android 12+)';
-			case 'pages.settings.rendezvous_url_label': return 'URL Rendezvous serveru';
-			case 'pages.settings.transmit_url_label': return 'URL Transit serveru';
-			case 'pages.settings.code_length_label': return 'Délka kódu';
-			case 'pages.settings.accent_color_label': return 'Doplňková barva';
-			case 'pages.settings.reset_to_default': return 'Resetovat nastavení';
-			case 'pages.settings.app_version_label': return 'Verze aplikace';
-			default: return null;
-		}
+		return switch (path) {
+			'common.page_titles.settings' => 'Nastavení',
+			'common.page_titles.send' => 'Odeslat soubor',
+			'common.page_titles.receive' => 'Přijmout soubor',
+			'common.navbar.send' => 'Odeslat',
+			'common.navbar.receive' => 'Přijmout',
+			'common.navbar.settings' => 'Nastavení',
+			'common.generic_error' => 'Něco se nepovedlo',
+			'common.generic_acknowledge' => 'OK',
+			'common.cancel' => 'Zrušit',
+			'pages.send.send_file' => 'Odeslat soubor',
+			'pages.send.send_folder' => 'Odeslat složku',
+			'pages.send.permission_denied' => 'Pro odeslání složek je potřeba oprávnění',
+			'pages.send.abort_transfer_title' => 'Zrušit probíhající přenos?',
+			'pages.send.abort_transfer_message' => 'Opravdu chcete zrušit aktuálně běžící přenos souboru?',
+			'pages.send.abort_transfer_yes' => 'Ano',
+			'pages.send.abort_transfer_no' => 'Ne',
+			'pages.send.zip_failed' => 'Při vytváření ZIP archivu došlo k chybě',
+			'pages.send.clipboard_copied' => 'Kód byl zkopírován do schránky',
+			'pages.send.status_waiting' => 'Čeká se na příjemce',
+			'pages.send.status_transferring' => 'Probíhá přenos',
+			'pages.send.connection_info' => ({required Object type}) => 'Přenos přes: ${type}',
+			'pages.send.status_initializing' => 'Přenos se připravuje',
+			'pages.send.status_zipping' => 'Vytváření ZIP archivu',
+			'pages.send.status_zipping_progress' => ({required Object progress}) => 'Vytváření ZIP: ${progress}',
+			'pages.send.status_starting_transfer' => 'Zahajování přenosu',
+			'pages.receive.code_input_hint' => 'Zadejte kód',
+			'pages.receive.receive_button' => 'Přijmout soubor',
+			'pages.receive.status_connecting' => 'Připojování...',
+			'pages.receive.status_transferring' => 'Přenášení souboru',
+			'pages.receive.status_finished' => ({required Object name}) => 'Přijatý soubor: ${name}',
+			'pages.settings.general_header' => 'Obecné',
+			'pages.settings.appearance_header' => 'Vzhled',
+			'pages.settings.connection_header' => 'Připojení',
+			'pages.settings.language_label' => 'Jazyk',
+			'pages.settings.language_system' => 'Výchozí (systém)',
+			'pages.settings.theme_label' => 'Vzhled',
+			'pages.settings.theme_system' => 'Dle nastavení systému',
+			'pages.settings.theme_light' => 'Světlý',
+			'pages.settings.theme_dark' => 'Tmavý',
+			'pages.settings.dynamic_color_label' => 'Paleta barev',
+			'pages.settings.dynamic_color_subtitle' => 'Použít systémové barvy (Android 12+)',
+			'pages.settings.rendezvous_url_label' => 'URL Rendezvous serveru',
+			'pages.settings.transmit_url_label' => 'URL Transit serveru',
+			'pages.settings.code_length_label' => 'Délka kódu',
+			'pages.settings.accent_color_label' => 'Doplňková barva',
+			'pages.settings.reset_to_default' => 'Resetovat nastavení',
+			'pages.settings.app_version_label' => 'Verze aplikace',
+			_ => null,
+		};
 	}
 }
-

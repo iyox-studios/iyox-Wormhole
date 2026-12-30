@@ -41,6 +41,7 @@ class _SendingPageState extends State<SendingPage> {
   final _prefs = SharedPrefs();
   StreamSubscription<TUpdate>? _transferSubscription;
   StreamSubscription<ZipProgress>? _zipSubscription;
+  CancelToken? _cancelToken;
 
   String codeText = '';
   double? shareProgress;
@@ -93,29 +94,43 @@ class _SendingPageState extends State<SendingPage> {
       try {
         final zipStream = zipFolder(folderPath, documentFiles);
 
-        _zipSubscription = zipStream.listen((e) async {
-          setState(() {
-            if (e.totalFiles > 0) {
-              zipProgress = e.processedFiles.toDouble() / e.totalFiles.toDouble();
-            } else {
-              zipProgress = 0.0;
-            }
-
-            if (zipProgress < 1.0) {
-              statusMessage =
-                  t.pages.send.status_zipping_progress(progress: '${(zipProgress * 100).toStringAsFixed(0)}%');
-            }
-          });
-          if (e.zipFilePath != null) {
-            zipFilePath = e.zipFilePath;
+        _zipSubscription = zipStream.listen(
+          (e) async {
+            if (!mounted) return;
             setState(() {
-              isZipping = false;
-              statusMessage = t.pages.send.status_starting_transfer;
+              if (e.totalFiles > 0) {
+                zipProgress = e.processedFiles.toDouble() / e.totalFiles.toDouble();
+              } else {
+                zipProgress = 0.0;
+              }
+
+              if (zipProgress < 1.0) {
+                statusMessage =
+                    t.pages.send.status_zipping_progress(progress: '${(zipProgress * 100).toStringAsFixed(0)}%');
+              }
             });
-            startTransfer([e.zipFilePath!]);
-          }
-        });
-      } catch (e) {
+            if (e.zipFilePath != null) {
+              zipFilePath = e.zipFilePath;
+              setState(() {
+                isZipping = false;
+                statusMessage = t.pages.send.status_starting_transfer;
+              });
+              startTransfer([e.zipFilePath!]);
+            }
+          },
+          onError: (Object err, StackTrace st) async {
+            log.e('Failed to zip folder', error: err, stackTrace: st);
+            if (mounted) {
+              setState(() {
+                isZipping = false;
+              });
+              Navigator.of(context).pop();
+              await showErrorDialog(context: context, errorMessage: t.pages.send.zip_failed);
+            }
+          },
+        );
+      } catch (e, st) {
+        log.e('Failed to start zipping folder', error: e, stackTrace: st);
         if (mounted) {
           setState(() {
             isZipping = false;
@@ -139,14 +154,19 @@ class _SendingPageState extends State<SendingPage> {
       transitUrl: _prefs.transitUrl,
     );
 
+    final cancelToken = CancelToken();
+    _cancelToken = cancelToken;
+
     Stream<TUpdate> stream = sendFiles(
       name: files.first.split('/').last,
       filePaths: files,
       codeLength: codeLength,
       serverConfig: serverConfig,
+      cancel: cancelToken,
     );
 
     _transferSubscription = stream.listen((e) async {
+      if (!mounted) return;
       final t = Translations.of(context);
       switch (e.event) {
         case Events.code:
@@ -181,7 +201,7 @@ class _SendingPageState extends State<SendingPage> {
           break;
         case Events.finished:
           if (widget.launchedByIntent) {
-            SystemNavigator.pop();
+            await SystemNavigator.pop();
             return;
           }
           if (mounted) {
@@ -252,20 +272,22 @@ class _SendingPageState extends State<SendingPage> {
 
   @override
   void dispose() {
+    _cancelToken?.cancel();
+    _cancelToken?.dispose();
     _transferSubscription?.cancel();
     _zipSubscription?.cancel();
     super.dispose();
 
-    FilePicker.platform.clearTemporaryFiles();
+    unawaited(FilePicker.clearTemporaryFiles());
 
-    if (zipFilePath != null) {
-      File(zipFilePath!).delete();
+    final pathToDelete = zipFilePath;
+    if (pathToDelete != null) {
+      unawaited(File(pathToDelete).delete().then<void>((_) {}, onError: (_) {}));
     }
   }
 
   @override
   Widget build(BuildContext context) {
-    final t = Translations.of(context);
     return Scaffold(
       body: PopScope(
         canPop: false,
@@ -275,6 +297,7 @@ class _SendingPageState extends State<SendingPage> {
           }
           final bool shouldPop = await _showBackDialog() ?? false;
           if (context.mounted && shouldPop) {
+            _cancelToken?.cancel();
             if (widget.launchedByIntent) {
               await SystemNavigator.pop();
             } else {

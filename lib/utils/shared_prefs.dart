@@ -1,3 +1,5 @@
+import 'dart:async';
+
 import 'package:flutter/material.dart';
 import 'package:iyox_wormhole/rust/api.dart' as rust_api;
 import 'package:shared_preferences/shared_preferences.dart';
@@ -47,7 +49,7 @@ class SharedPrefs {
   }
 
   set themeMode(ThemeMode value) {
-    _sharedPrefs.setString(_kSettingThemeMode, value.toString());
+    unawaited(_sharedPrefs.setString(_kSettingThemeMode, value.toString()));
     themeModeNotifier.value = value;
   }
 
@@ -63,10 +65,10 @@ class SharedPrefs {
 
   set language(String? value) {
     if (value == null) {
-      _sharedPrefs.remove(_kSettingLanguage);
+      unawaited(_sharedPrefs.remove(_kSettingLanguage));
       languageNotifier.value = null;
     } else {
-      _sharedPrefs.setString(_kSettingLanguage, value);
+      unawaited(_sharedPrefs.setString(_kSettingLanguage, value));
       languageNotifier.value = value;
     }
   }
@@ -81,7 +83,7 @@ class SharedPrefs {
   }
 
   set dynamicColor(bool value) {
-    _sharedPrefs.setBool(_kSettingDynamicColor, value);
+    unawaited(_sharedPrefs.setBool(_kSettingDynamicColor, value));
     dynamicColorNotifier.value = value;
   }
 
@@ -96,7 +98,7 @@ class SharedPrefs {
   }
 
   set accentColor(Color value) {
-    _sharedPrefs.setInt(_kSettingAccentColor, value.value);
+    unawaited(_sharedPrefs.setInt(_kSettingAccentColor, value.toARGB32()));
     accentColorNotifier.value = value;
   }
 
@@ -111,7 +113,7 @@ class SharedPrefs {
   }
 
   set rendezvousUrl(String value) {
-    _sharedPrefs.setString(_kSettingRendezvousUrl, value);
+    unawaited(_sharedPrefs.setString(_kSettingRendezvousUrl, value));
   }
 
   // --- Transit URL
@@ -121,7 +123,7 @@ class SharedPrefs {
   }
 
   set transitUrl(String value) {
-    _sharedPrefs.setString(_kSettingTransitUrl, value);
+    unawaited(_sharedPrefs.setString(_kSettingTransitUrl, value));
   }
 
   // --- Code Length ---
@@ -130,6 +132,6 @@ class SharedPrefs {
   }
 
   set codeLength(int value) {
-    _sharedPrefs.setInt(_kSettingCodeLength, value);
+    unawaited(_sharedPrefs.setInt(_kSettingCodeLength, value));
   }
 }

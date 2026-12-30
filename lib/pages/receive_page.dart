@@ -29,6 +29,7 @@ class _ReceivePageState extends State<ReceivePage>
   QRViewController? _qrController;
   final TextEditingController _textController = TextEditingController();
   StreamSubscription<Barcode>? _qrScanSubscription;
+  GoRouteInformationProvider? _routeInfoProvider;
 
   bool _qrActive = false;
   String _lastScannedCode = '';
@@ -54,20 +55,31 @@ class _ReceivePageState extends State<ReceivePage>
 
   @override
   void dispose() {
+    _routeInfoProvider?.removeListener(_onRouteChanged);
     _animationController.dispose();
     _textController.dispose();
     _qrScanSubscription?.cancel();
     super.dispose();
   }
 
+  void _onRouteChanged() {
+    if (!mounted) return;
+    if (_qrActive || _qrController != null) {
+      setState(() => _qrActive = false);
+      _qrController = null;
+    }
+  }
+
   @override
   void didChangeDependencies() {
     super.didChangeDependencies();
 
-    GoRouter.of(context).routeInformationProvider.addListener(() {
-      setState(() => _qrActive = false);
-      _qrController = null;
-    });
+    final provider = GoRouter.of(context).routeInformationProvider;
+    if (_routeInfoProvider != provider) {
+      _routeInfoProvider?.removeListener(_onRouteChanged);
+      _routeInfoProvider = provider;
+      _routeInfoProvider?.addListener(_onRouteChanged);
+    }
   }
 
   void _toggleQRView() async {

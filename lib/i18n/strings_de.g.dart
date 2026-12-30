@@ -3,6 +3,7 @@
 ///
 // coverage:ignore-file
 // ignore_for_file: type=lint, unused_import
+// dart format off
 
 import 'package:flutter/widgets.dart';
 import 'package:intl/intl.dart';
@@ -10,27 +11,27 @@ import 'package:slang/generated.dart';
 import 'strings.g.dart';
 
 // Path: <root>
-class TranslationsDe extends Translations {
+class TranslationsDe extends Translations with BaseTranslations<AppLocale, Translations> {
 	/// You can call this constructor and build your own translation instance of this locale.
 	/// Constructing via the enum [AppLocale.build] is preferred.
 	TranslationsDe({Map<String, Node>? overrides, PluralResolver? cardinalResolver, PluralResolver? ordinalResolver, TranslationMetadata<AppLocale, Translations>? meta})
 		: assert(overrides == null, 'Set "translation_overrides: true" in order to enable this feature.'),
-		  $meta = meta ?? TranslationMetadata(
+		  _meta = meta ?? TranslationMetadata(
 		    locale: AppLocale.de,
 		    overrides: overrides ?? {},
 		    cardinalResolver: cardinalResolver,
 		    ordinalResolver: ordinalResolver,
 		  ),
 		  super(cardinalResolver: cardinalResolver, ordinalResolver: ordinalResolver) {
-		super.$meta.setFlatMapFunction($meta.getTranslation); // copy base translations to super.$meta
-		$meta.setFlatMapFunction(_flatMapFunction);
+		_meta.setFlatMapFunction(_flatMapFunction);
 	}
 
 	/// Metadata for the translations of <de>.
-	@override final TranslationMetadata<AppLocale, Translations> $meta;
+	final TranslationMetadata<AppLocale, Translations> _meta;
+	@override TranslationMetadata<AppLocale, Translations> get $meta => _meta;
 
 	/// Access flat map
-	@override dynamic operator[](String key) => $meta.getTranslation(key) ?? super.$meta.getTranslation(key);
+	@override dynamic operator[](String key) => _meta.getTranslation(key) ?? super[key];
 
 	late final TranslationsDe _root = this; // ignore: unused_field
 
@@ -38,39 +39,39 @@ class TranslationsDe extends Translations {
 	TranslationsDe $copyWith({TranslationMetadata<AppLocale, Translations>? meta}) => TranslationsDe(meta: meta ?? this.$meta);
 
 	// Translations
-	@override late final _TranslationsCommonDe common = _TranslationsCommonDe._(_root);
-	@override late final _TranslationsPagesDe pages = _TranslationsPagesDe._(_root);
+	@override late final _Translations$common$de common = _Translations$common$de._(_root);
+	@override late final _Translations$pages$de pages = _Translations$pages$de._(_root);
 }
 
 // Path: common
-class _TranslationsCommonDe extends TranslationsCommonEn {
-	_TranslationsCommonDe._(TranslationsDe root) : this._root = root, super.internal(root);
+class _Translations$common$de extends Translations$common$en {
+	_Translations$common$de._(TranslationsDe root) : this._root = root, super.internal(root);
 
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
-	@override late final _TranslationsCommonPageTitlesDe page_titles = _TranslationsCommonPageTitlesDe._(_root);
-	@override late final _TranslationsCommonNavbarDe navbar = _TranslationsCommonNavbarDe._(_root);
+	@override late final _Translations$common$page_titles$de page_titles = _Translations$common$page_titles$de._(_root);
+	@override late final _Translations$common$navbar$de navbar = _Translations$common$navbar$de._(_root);
 	@override String get generic_error => 'Etwas ist schiefgelaufen';
 	@override String get generic_acknowledge => 'Ok';
 	@override String get cancel => 'Abbrechen';
 }
 
 // Path: pages
-class _TranslationsPagesDe extends TranslationsPagesEn {
-	_TranslationsPagesDe._(TranslationsDe root) : this._root = root, super.internal(root);
+class _Translations$pages$de extends Translations$pages$en {
+	_Translations$pages$de._(TranslationsDe root) : this._root = root, super.internal(root);
 
 	final TranslationsDe _root; // ignore: unused_field
 
 	// Translations
-	@override late final _TranslationsPagesSendDe send = _TranslationsPagesSendDe._(_root);
-	@override late final _TranslationsPagesReceiveDe receive = _TranslationsPagesReceiveDe._(_root);
-	@override late final _TranslationsPagesSettingsDe settings = _TranslationsPagesSettingsDe._(_root);
+	@override late final _Translations$pages$send$de send = _Translations$pages$send$de._(_root);
+	@override late final _Translations$pages$receive$de receive = _Translations$pages$receive$de._(_root);
+	@override late final _Translations$pages$settings$de settings = _Translations$pages$settings$de._(_root);
 }
 
 // Path: common.page_titles
-class _TranslationsCommonPageTitlesDe extends TranslationsCommonPageTitlesEn {
-	_TranslationsCommonPageTitlesDe._(TranslationsDe root) : this._root = root, super.internal(root);
+class _Translations$common$page_titles$de extends Translations$common$page_titles$en {
+	_Translations$common$page_titles$de._(TranslationsDe root) : this._root = root, super.internal(root);
 
 	final TranslationsDe _root; // ignore: unused_field
 
@@ -81,8 +82,8 @@ class _TranslationsCommonPageTitlesDe extends TranslationsCommonPageTitlesEn {
 }
 
 // Path: common.navbar
-class _TranslationsCommonNavbarDe extends TranslationsCommonNavbarEn {
-	_TranslationsCommonNavbarDe._(TranslationsDe root) : this._root = root, super.internal(root);
+class _Translations$common$navbar$de extends Translations$common$navbar$en {
+	_Translations$common$navbar$de._(TranslationsDe root) : this._root = root, super.internal(root);
 
 	final TranslationsDe _root; // ignore: unused_field
 
@@ -93,8 +94,8 @@ class _TranslationsCommonNavbarDe extends TranslationsCommonNavbarEn {
 }
 
 // Path: pages.send
-class _TranslationsPagesSendDe extends TranslationsPagesSendEn {
-	_TranslationsPagesSendDe._(TranslationsDe root) : this._root = root, super.internal(root);
+class _Translations$pages$send$de extends Translations$pages$send$en {
+	_Translations$pages$send$de._(TranslationsDe root) : this._root = root, super.internal(root);
 
 	final TranslationsDe _root; // ignore: unused_field
 
@@ -118,8 +119,8 @@ class _TranslationsPagesSendDe extends TranslationsPagesSendEn {
 }
 
 // Path: pages.receive
-class _TranslationsPagesReceiveDe extends TranslationsPagesReceiveEn {
-	_TranslationsPagesReceiveDe._(TranslationsDe root) : this._root = root, super.internal(root);
+class _Translations$pages$receive$de extends Translations$pages$receive$en {
+	_Translations$pages$receive$de._(TranslationsDe root) : this._root = root, super.internal(root);
 
 	final TranslationsDe _root; // ignore: unused_field
 
@@ -132,8 +133,8 @@ class _TranslationsPagesReceiveDe extends TranslationsPagesReceiveEn {
 }
 
 // Path: pages.settings
-class _TranslationsPagesSettingsDe extends TranslationsPagesSettingsEn {
-	_TranslationsPagesSettingsDe._(TranslationsDe root) : this._root = root, super.internal(root);
+class _Translations$pages$settings$de extends Translations$pages$settings$en {
+	_Translations$pages$settings$de._(TranslationsDe root) : this._root = root, super.internal(root);
 
 	final TranslationsDe _root; // ignore: unused_field
 
@@ -157,60 +158,62 @@ class _TranslationsPagesSettingsDe extends TranslationsPagesSettingsEn {
 	@override String get app_version_label => 'App-Version';
 }
 
-/// Flat map(s) containing all translations.
+/// The flat map containing all translations for locale <de>.
 /// Only for edge cases! For simple maps, use the map function of this library.
+///
+/// The Dart AOT compiler has issues with very large switch statements,
+/// so the map is split into smaller functions (512 entries each).
 extension on TranslationsDe {
 	dynamic _flatMapFunction(String path) {
-		switch (path) {
-			case 'common.page_titles.settings': return 'Einstellungen';
-			case 'common.page_titles.send': return 'Datei Senden';
-			case 'common.page_titles.receive': return 'Datei Empfangen';
-			case 'common.navbar.send': return 'Senden';
-			case 'common.navbar.receive': return 'Empfangen';
-			case 'common.navbar.settings': return 'Einstellungen';
-			case 'common.generic_error': return 'Etwas ist schiefgelaufen';
-			case 'common.generic_acknowledge': return 'Ok';
-			case 'common.cancel': return 'Abbrechen';
-			case 'pages.send.send_file': return 'Datei Senden';
-			case 'pages.send.send_folder': return 'Ordner Senden';
-			case 'pages.send.permission_denied': return 'Berechtigung benötigt, um Ordner zu senden';
-			case 'pages.send.abort_transfer_title': return 'Dateiübertragung abbrechen?';
-			case 'pages.send.abort_transfer_message': return 'Möchten Sie die laufende Dateiübertragung abbrechen?';
-			case 'pages.send.abort_transfer_yes': return 'Ja';
-			case 'pages.send.abort_transfer_no': return 'Nein';
-			case 'pages.send.zip_failed': return 'Beim Erstellen des ZIP-Archivs ist ein Fehler aufgetreten';
-			case 'pages.send.clipboard_copied': return 'Code in die Zwischenablage kopiert';
-			case 'pages.send.status_waiting': return 'Warten auf Empfänger';
-			case 'pages.send.status_transferring': return 'Datei wird übertragen';
-			case 'pages.send.connection_info': return ({required Object type}) => 'Übertragung über: ${type}';
-			case 'pages.send.status_initializing': return 'Übertragung wird initialisiert';
-			case 'pages.send.status_zipping': return 'Zip-Datei wird erstellt';
-			case 'pages.send.status_zipping_progress': return ({required Object progress}) => 'Zip-Datei wird erstellt: ${progress}';
-			case 'pages.send.status_starting_transfer': return 'Übertragung wird gestartet';
-			case 'pages.receive.code_input_hint': return 'Code eingeben';
-			case 'pages.receive.receive_button': return 'Datei erhalten';
-			case 'pages.receive.status_connecting': return 'Verbindung herstellen...';
-			case 'pages.receive.status_transferring': return 'Datei wird übertragen';
-			case 'pages.receive.status_finished': return ({required Object name}) => 'Datei erhalten: ${name}';
-			case 'pages.settings.general_header': return 'Allgemein';
-			case 'pages.settings.appearance_header': return 'Erscheinungsbild';
-			case 'pages.settings.connection_header': return 'Verbindung';
-			case 'pages.settings.language_label': return 'Sprache';
-			case 'pages.settings.language_system': return 'Systemstandard';
-			case 'pages.settings.theme_label': return 'Design';
-			case 'pages.settings.theme_system': return 'System';
-			case 'pages.settings.theme_light': return 'Hell';
-			case 'pages.settings.theme_dark': return 'Dunkel';
-			case 'pages.settings.dynamic_color_label': return 'Dynamische Farben';
-			case 'pages.settings.dynamic_color_subtitle': return 'Systemfarben verwenden (Android 12+)';
-			case 'pages.settings.rendezvous_url_label': return 'Rendezvous Server URL';
-			case 'pages.settings.transmit_url_label': return 'Transit Server URL';
-			case 'pages.settings.code_length_label': return 'Code-Länge';
-			case 'pages.settings.accent_color_label': return 'Akzentfarbe';
-			case 'pages.settings.reset_to_default': return 'Auf Standard zurücksetzen';
-			case 'pages.settings.app_version_label': return 'App-Version';
-			default: return null;
-		}
+		return switch (path) {
+			'common.page_titles.settings' => 'Einstellungen',
+			'common.page_titles.send' => 'Datei Senden',
+			'common.page_titles.receive' => 'Datei Empfangen',
+			'common.navbar.send' => 'Senden',
+			'common.navbar.receive' => 'Empfangen',
+			'common.navbar.settings' => 'Einstellungen',
+			'common.generic_error' => 'Etwas ist schiefgelaufen',
+			'common.generic_acknowledge' => 'Ok',
+			'common.cancel' => 'Abbrechen',
+			'pages.send.send_file' => 'Datei Senden',
+			'pages.send.send_folder' => 'Ordner Senden',
+			'pages.send.permission_denied' => 'Berechtigung benötigt, um Ordner zu senden',
+			'pages.send.abort_transfer_title' => 'Dateiübertragung abbrechen?',
+			'pages.send.abort_transfer_message' => 'Möchten Sie die laufende Dateiübertragung abbrechen?',
+			'pages.send.abort_transfer_yes' => 'Ja',
+			'pages.send.abort_transfer_no' => 'Nein',
+			'pages.send.zip_failed' => 'Beim Erstellen des ZIP-Archivs ist ein Fehler aufgetreten',
+			'pages.send.clipboard_copied' => 'Code in die Zwischenablage kopiert',
+			'pages.send.status_waiting' => 'Warten auf Empfänger',
+			'pages.send.status_transferring' => 'Datei wird übertragen',
+			'pages.send.connection_info' => ({required Object type}) => 'Übertragung über: ${type}',
+			'pages.send.status_initializing' => 'Übertragung wird initialisiert',
+			'pages.send.status_zipping' => 'Zip-Datei wird erstellt',
+			'pages.send.status_zipping_progress' => ({required Object progress}) => 'Zip-Datei wird erstellt: ${progress}',
+			'pages.send.status_starting_transfer' => 'Übertragung wird gestartet',
+			'pages.receive.code_input_hint' => 'Code eingeben',
+			'pages.receive.receive_button' => 'Datei erhalten',
+			'pages.receive.status_connecting' => 'Verbindung herstellen...',
+			'pages.receive.status_transferring' => 'Datei wird übertragen',
+			'pages.receive.status_finished' => ({required Object name}) => 'Datei erhalten: ${name}',
+			'pages.settings.general_header' => 'Allgemein',
+			'pages.settings.appearance_header' => 'Erscheinungsbild',
+			'pages.settings.connection_header' => 'Verbindung',
+			'pages.settings.language_label' => 'Sprache',
+			'pages.settings.language_system' => 'Systemstandard',
+			'pages.settings.theme_label' => 'Design',
+			'pages.settings.theme_system' => 'System',
+			'pages.settings.theme_light' => 'Hell',
+			'pages.settings.theme_dark' => 'Dunkel',
+			'pages.settings.dynamic_color_label' => 'Dynamische Farben',
+			'pages.settings.dynamic_color_subtitle' => 'Systemfarben verwenden (Android 12+)',
+			'pages.settings.rendezvous_url_label' => 'Rendezvous Server URL',
+			'pages.settings.transmit_url_label' => 'Transit Server URL',
+			'pages.settings.code_length_label' => 'Code-Länge',
+			'pages.settings.accent_color_label' => 'Akzentfarbe',
+			'pages.settings.reset_to_default' => 'Auf Standard zurücksetzen',
+			'pages.settings.app_version_label' => 'App-Version',
+			_ => null,
+		};
 	}
 }
-

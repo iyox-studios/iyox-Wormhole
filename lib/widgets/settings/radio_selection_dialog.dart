@@ -29,19 +29,21 @@ class RadioSelectionDialog<T> extends StatelessWidget {
     return AlertDialog(
       title: Text(title),
       content: SingleChildScrollView(
-        child: Column(
-          mainAxisSize: MainAxisSize.min,
-          children: options.map((option) {
-            return RadioListTile<T?>(
-              title: Text(option.title),
-              value: option.value,
-              groupValue: currentValue,
-              onChanged: (value) {
-                onChanged(value);
-                Navigator.of(context).pop();
-              },
-            );
-          }).toList(),
+        child: RadioGroup<T?>(
+          groupValue: currentValue,
+          onChanged: (value) {
+            onChanged(value);
+            Navigator.of(context).pop();
+          },
+          child: Column(
+            mainAxisSize: MainAxisSize.min,
+            children: options.map((option) {
+              return RadioListTile<T?>(
+                title: Text(option.title),
+                value: option.value,
+              );
+            }).toList(),
+          ),
         ),
       ),
       actions: <Widget>[

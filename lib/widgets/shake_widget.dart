@@ -38,10 +38,11 @@ class ShakeWidgetState extends State<ShakeWidget>
   Widget build(BuildContext context) {
     return AnimatedBuilder(
       animation: _animation,
+      child: widget.child,
       builder: (context, child) {
         return Transform.translate(
           offset: Offset(_animation.value, 0),
-          child: widget.child,
+          child: child,
         );
       },
     );

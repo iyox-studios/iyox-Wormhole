@@ -69,17 +69,18 @@ class _SendPageState extends State<SendPage> {
   }
 
   void _onSendButtonClick() async {
-    FilePickerResult? result =
-        await FilePicker.platform.pickFiles(allowMultiple: true);
+    final List<PlatformFile> pickedFiles = await FilePicker.pickFiles();
 
-    if (result != null) {
+    if (pickedFiles.isNotEmpty) {
       if (mounted) {
-        final files = result.files
-            .where((element) => element.path != null)
-            .map((e) => e.path!)
+        final files = pickedFiles
+            .map((e) => e.path)
+            .whereType<String>()
             .toList();
 
-        context.go('/send/sending', extra: {'files': files, 'isFolder': false});
+        if (files.isNotEmpty) {
+          context.go('/send/sending', extra: {'files': files, 'isFolder': false});
+        }
       }
     }
   }

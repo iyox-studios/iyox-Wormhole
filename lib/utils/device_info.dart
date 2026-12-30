@@ -8,20 +8,22 @@ class DeviceInfo {
   factory DeviceInfo() => _instance;
   static final _instance = DeviceInfo._internal();
 
-  late final BaseDeviceInfo deviceInfo;
+  BaseDeviceInfo? _deviceInfo;
+
+  BaseDeviceInfo? get deviceInfo => _deviceInfo;
 
   Future<void> init() async {
     final plugin = DeviceInfoPlugin();
 
     if (Platform.isAndroid) {
-      deviceInfo = await plugin.androidInfo;
+      _deviceInfo = await plugin.androidInfo;
     } else if (Platform.isLinux) {
-      deviceInfo = await plugin.linuxInfo;
+      _deviceInfo = await plugin.linuxInfo;
     }
   }
 
   bool get supportsDynamicColor {
-    final info = deviceInfo;
+    final info = _deviceInfo;
     return switch (info) {
       AndroidDeviceInfo() => info.version.sdkInt >= 31,
       _ => false,

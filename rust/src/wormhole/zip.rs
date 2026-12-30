@@ -33,7 +33,7 @@ pub fn create_zip_file(
     // send zip start event + nr of total files
     let _ = actions.add(TUpdate::new(
         Events::ZipFilesTotal,
-        Value::Int(files.len() as i32),
+        Value::Int(files.len() as i64),
     ));
 
     let mut file_counter = 1;

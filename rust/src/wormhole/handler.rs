@@ -49,7 +49,7 @@ pub fn gen_progress_handler(action: Rc<StreamSink<TUpdate>>) -> Box<dyn Fn(u64, 
     let last_emit: Cell<Option<Instant>> = Cell::new(None);
     let handler = move |received: u64, total: u64| {
         if received == 0 {
-            let _ = action.add(TUpdate::new(Events::Total, Value::Int(total as i32)));
+            let _ = action.add(TUpdate::new(Events::Total, Value::Int(total as i64)));
             let _ = action.add(TUpdate::new(Events::StartTransfer, Value::Int(-1)));
             last_emit.set(Some(Instant::now()));
             let _ = action.add(TUpdate::new(Events::Sent, Value::Int(0)));
@@ -65,7 +65,7 @@ pub fn gen_progress_handler(action: Rc<StreamSink<TUpdate>>) -> Box<dyn Fn(u64, 
 
         if should_emit {
             last_emit.set(Some(now));
-            let _ = action.add(TUpdate::new(Events::Sent, Value::Int(received as i32)));
+            let _ = action.add(TUpdate::new(Events::Sent, Value::Int(received as i64)));
         }
     };
     Box::new(handler)

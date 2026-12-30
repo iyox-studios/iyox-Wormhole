@@ -22,7 +22,7 @@ sealed class Value with _$Value {
 
   /// Integer value
   const factory Value.int(
-    int field0,
+    PlatformInt64 field0,
   ) = Value_Int;
 
   /// String value

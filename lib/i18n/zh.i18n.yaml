@@ -12,7 +12,7 @@ common:
   cancel: '取消'
   connection_direct: '直连'
   connection_relay: '中继'
-  transfer_eta: '$speed • 剩余约 $eta'
+  transfer_eta: '$speed - 剩余约 $eta'
 
 pages:
   send:
@@ -37,6 +37,7 @@ pages:
     receive_button: '接收文件'
     status_connecting: '正在连接…'
     status_transferring: '正在传输文件'
+    status_finished_title: '已接收文件'
     status_finished: '已接收文件：$name'
   settings:
     general_header: '通用'

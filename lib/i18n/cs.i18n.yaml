@@ -12,7 +12,7 @@ common:
   cancel: 'Zrušit'
   connection_direct: 'Přímé'
   connection_relay: 'Relay'
-  transfer_eta: '$speed • zbývá ~$eta'
+  transfer_eta: '$speed - zbývá ~$eta'
 
 pages:
   send:
@@ -37,6 +37,7 @@ pages:
     receive_button: 'Přijmout soubor'
     status_connecting: 'Připojování...'
     status_transferring: 'Přenášení souboru'
+    status_finished_title: 'Soubor přijat'
     status_finished: 'Přijatý soubor: $name'
   settings:
     general_header: 'Obecné'

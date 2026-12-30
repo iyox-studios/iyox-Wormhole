@@ -12,7 +12,7 @@ common:
   cancel: 'Abbrechen'
   connection_direct: 'Direkt'
   connection_relay: 'Relay'
-  transfer_eta: '$speed • ~$eta verbleibend'
+  transfer_eta: '$speed - ~$eta verbleibend'
 
 pages:
   send:
@@ -37,6 +37,7 @@ pages:
     receive_button: 'Datei erhalten'
     status_connecting: 'Verbindung herstellen...'
     status_transferring: 'Datei wird übertragen'
+    status_finished_title: 'Datei erhalten'
     status_finished: 'Datei erhalten: $name'
   settings:
     general_header: 'Allgemein'

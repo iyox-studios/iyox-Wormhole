@@ -57,7 +57,7 @@ class _Translations$common$de extends Translations$common$en {
 	@override String get cancel => 'Abbrechen';
 	@override String get connection_direct => 'Direkt';
 	@override String get connection_relay => 'Relay';
-	@override String transfer_eta({required Object speed, required Object eta}) => '${speed} • ~${eta} verbleibend';
+	@override String transfer_eta({required Object speed, required Object eta}) => '${speed} - ~${eta} verbleibend';
 }
 
 // Path: pages
@@ -132,6 +132,7 @@ class _Translations$pages$receive$de extends Translations$pages$receive$en {
 	@override String get receive_button => 'Datei erhalten';
 	@override String get status_connecting => 'Verbindung herstellen...';
 	@override String get status_transferring => 'Datei wird übertragen';
+	@override String get status_finished_title => 'Datei erhalten';
 	@override String status_finished({required Object name}) => 'Datei erhalten: ${name}';
 }
 
@@ -182,7 +183,7 @@ extension on TranslationsDe {
 			'common.cancel' => 'Abbrechen',
 			'common.connection_direct' => 'Direkt',
 			'common.connection_relay' => 'Relay',
-			'common.transfer_eta' => ({required Object speed, required Object eta}) => '${speed} • ~${eta} verbleibend',
+			'common.transfer_eta' => ({required Object speed, required Object eta}) => '${speed} - ~${eta} verbleibend',
 			'pages.send.send_file' => 'Datei Senden',
 			'pages.send.send_folder' => 'Ordner Senden',
 			'pages.send.permission_denied' => 'Berechtigung benötigt, um Ordner zu senden',
@@ -203,6 +204,7 @@ extension on TranslationsDe {
 			'pages.receive.receive_button' => 'Datei erhalten',
 			'pages.receive.status_connecting' => 'Verbindung herstellen...',
 			'pages.receive.status_transferring' => 'Datei wird übertragen',
+			'pages.receive.status_finished_title' => 'Datei erhalten',
 			'pages.receive.status_finished' => ({required Object name}) => 'Datei erhalten: ${name}',
 			'pages.settings.general_header' => 'Allgemein',
 			'pages.settings.appearance_header' => 'Erscheinungsbild',

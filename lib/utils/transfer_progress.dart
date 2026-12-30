@@ -30,7 +30,7 @@ String formatDuration(Duration duration) {
   return '${minutes}m ${seconds}s';
 }
 
-String formatConnectionInfo(
+String formatConnectionLabel(
   ConnectionType type,
   String endpoint,
   Translations t,
@@ -39,8 +39,7 @@ String formatConnectionInfo(
     ConnectionType.direct => t.common.connection_direct,
     ConnectionType.relay => t.common.connection_relay,
   };
-  final label = endpoint.isNotEmpty ? '$kind ($endpoint)' : kind;
-  return t.pages.send.connection_info(type: label);
+  return endpoint.isNotEmpty ? '$kind - $endpoint' : kind;
 }
 
 class TransferStats {

@@ -63,6 +63,15 @@ class Translations$common$en {
 
 	/// en: 'Cancel'
 	String get cancel => 'Cancel';
+
+	/// en: 'Direct'
+	String get connection_direct => 'Direct';
+
+	/// en: 'Relay'
+	String get connection_relay => 'Relay';
+
+	/// en: '$speed - ~$eta left'
+	String transfer_eta({required Object speed, required Object eta}) => '${speed} - ~${eta} left';
 }
 
 // Path: pages
@@ -190,6 +199,9 @@ class Translations$pages$receive$en {
 	/// en: 'Transferring file'
 	String get status_transferring => 'Transferring file';
 
+	/// en: 'File received'
+	String get status_finished_title => 'File received';
+
 	/// en: 'Received file: $name'
 	String status_finished({required Object name}) => 'Received file: ${name}';
 }
@@ -277,6 +289,9 @@ extension on Translations {
 			'common.generic_error' => 'Something went wrong',
 			'common.generic_acknowledge' => 'Ok',
 			'common.cancel' => 'Cancel',
+			'common.connection_direct' => 'Direct',
+			'common.connection_relay' => 'Relay',
+			'common.transfer_eta' => ({required Object speed, required Object eta}) => '${speed} - ~${eta} left',
 			'pages.send.send_file' => 'Send file',
 			'pages.send.send_folder' => 'Send folder',
 			'pages.send.permission_denied' => 'Permission required to send folders',
@@ -297,6 +312,7 @@ extension on Translations {
 			'pages.receive.receive_button' => 'Receive File',
 			'pages.receive.status_connecting' => 'Connecting...',
 			'pages.receive.status_transferring' => 'Transferring file',
+			'pages.receive.status_finished_title' => 'File received',
 			'pages.receive.status_finished' => ({required Object name}) => 'Received file: ${name}',
 			'pages.settings.general_header' => 'General',
 			'pages.settings.appearance_header' => 'Appearance',

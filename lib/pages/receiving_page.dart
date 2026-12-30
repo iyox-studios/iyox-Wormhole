@@ -4,7 +4,6 @@ import 'dart:io';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:iyox_wormhole/i18n/strings.g.dart';
-import 'package:iyox_wormhole/pages/sending_page.dart';
 import 'package:iyox_wormhole/rust/api.dart';
 import 'package:iyox_wormhole/rust/wormhole/types/events.dart';
 import 'package:iyox_wormhole/rust/wormhole/types/t_update.dart';
@@ -14,7 +13,9 @@ import 'package:iyox_wormhole/utils/logger.dart';
 import 'package:iyox_wormhole/utils/paths.dart';
 import 'package:iyox_wormhole/utils/platform_channel.dart';
 import 'package:iyox_wormhole/utils/shared_prefs.dart';
+import 'package:iyox_wormhole/utils/transfer_progress.dart';
 import 'package:iyox_wormhole/utils/type_helpers.dart';
+import 'package:iyox_wormhole/widgets/transfer_progress_view.dart';
 
 class ReceivingPage extends StatefulWidget {
   const ReceivingPage({super.key, required this.code});
@@ -28,17 +29,20 @@ class ReceivingPage extends StatefulWidget {
 class _ReceivingPageState extends State<ReceivingPage> {
   int totalReceiveBytes = 0;
   String humanReadableTotalSize = '';
+  String sizeProgressText = '';
+  String speedEtaText = '';
   int receivedBytes = 0;
   bool transferring = false;
   bool downloadStarted = false;
   final _prefs = SharedPrefs();
+  final _progressTracker = TransferProgressTracker();
   StreamSubscription<TUpdate>? _transferSubscription;
   CancelToken? _cancelToken;
   String fileName = '';
-  String connectionTypeInfo = '';
+  ConnectionType? connectionType;
+  String connectionEndpoint = '';
   String statusMessage = '';
   bool isFinished = false;
-  String? finalFilePath;
   String? _stagingFolder;
 
   @override
@@ -101,6 +105,14 @@ class _ReceivingPageState extends State<ReceivingPage> {
     );
   }
 
+  Future<void> _confirmCancel() async {
+    final bool shouldPop = await _showBackDialog() ?? false;
+    if (mounted && shouldPop) {
+      _cancelToken?.cancel();
+      Navigator.pop(context);
+    }
+  }
+
   void startReceiving() async {
     final downloadPath = await getDownloadPath();
     if (Platform.isAndroid) {
@@ -154,8 +166,10 @@ class _ReceivingPageState extends State<ReceivingPage> {
       debugPrint(e.event.toString());
       switch (e.event) {
         case Events.startTransfer:
+          _progressTracker.start();
           setState(() {
             downloadStarted = true;
+            speedEtaText = '';
             statusMessage = t.pages.receive.status_transferring;
           });
           break;
@@ -201,16 +215,22 @@ class _ReceivingPageState extends State<ReceivingPage> {
           setState(() {
             transferring = false;
             isFinished = true;
-            fileName = savedName;
-            statusMessage = t.pages.receive.status_finished(
-              name: savedName.isNotEmpty ? savedName : 'Unknown',
-            );
+            fileName = savedName.isNotEmpty ? savedName : 'Unknown';
+            sizeProgressText = humanReadableTotalSize;
+            speedEtaText = '';
+            statusMessage = t.pages.receive.status_finished_title;
           });
           break;
 
         case Events.sent:
           setState(() {
             receivedBytes = e.getValue() as int;
+            if (totalReceiveBytes > 0) {
+              final stats =
+                  _progressTracker.update(receivedBytes, totalReceiveBytes);
+              sizeProgressText = stats.formatSizeProgress();
+              speedEtaText = stats.formatSpeedAndEta(t);
+            }
           });
           break;
         case Events.total:
@@ -218,6 +238,7 @@ class _ReceivingPageState extends State<ReceivingPage> {
             final totalValue = e.getValue();
             totalReceiveBytes = totalValue is int ? totalValue : 0;
             humanReadableTotalSize = formatBytes(totalReceiveBytes, 2);
+            sizeProgressText = humanReadableTotalSize;
           });
           break;
 
@@ -245,9 +266,10 @@ class _ReceivingPageState extends State<ReceivingPage> {
           break;
         case Events.connectionType:
           if (e.value is Value_ConnectionType) {
-            final connectionType = e.value as Value_ConnectionType;
+            final ct = e.value as Value_ConnectionType;
             setState(() {
-              connectionTypeInfo = connectionType.field1;
+              connectionType = ct.field0;
+              connectionEndpoint = ct.field1;
             });
           }
           break;
@@ -260,7 +282,12 @@ class _ReceivingPageState extends State<ReceivingPage> {
 
   @override
   Widget build(BuildContext context) {
-    final t = Translations.of(context);
+    final displayedSize =
+        sizeProgressText.isNotEmpty ? sizeProgressText : humanReadableTotalSize;
+    final progress = downloadStarted && totalReceiveBytes > 0
+        ? (receivedBytes / totalReceiveBytes).clamp(0.0, 1.0)
+        : null;
+
     return Scaffold(
       body: PopScope(
         canPop: isFinished || !transferring,
@@ -268,49 +295,23 @@ class _ReceivingPageState extends State<ReceivingPage> {
           if (didPop) {
             return;
           }
-          final bool shouldPop = await _showBackDialog() ?? false;
-          if (context.mounted && shouldPop) {
-            _cancelToken?.cancel();
-            Navigator.pop(context);
-          }
+          await _confirmCancel();
         },
-        child: Padding(
-          padding: const EdgeInsets.all(20.0),
-          child: Center(
-            child: Column(
-              mainAxisAlignment: MainAxisAlignment.center,
-              children: <Widget>[
-                if (fileName.isNotEmpty)
-                  Text(fileName, style: Theme.of(context).textTheme.titleMedium, textAlign: TextAlign.center),
-                if (humanReadableTotalSize.isNotEmpty)
-                  Text(humanReadableTotalSize, style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
-                const SizedBox(height: 15),
-                if (!isFinished)
-                  LinearProgressIndicator(
-                    value: downloadStarted && totalReceiveBytes > 0 ? receivedBytes / totalReceiveBytes : null,
-                    minHeight: 10,
-                    borderRadius: BorderRadius.circular(18),
-                  ),
-                const SizedBox(height: 15),
-                Text(statusMessage, style: Theme.of(context).textTheme.bodyMedium, textAlign: TextAlign.center),
-                if (connectionTypeInfo.isNotEmpty && !isFinished) ...[
-                  const SizedBox(height: 5),
-                  Text(connectionTypeInfo, style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
-                ],
-                if (isFinished) ...[
-                  const SizedBox(height: 20),
-                  ElevatedButton(
-                    onPressed: () {
-                      Navigator.of(context).pop();
-                      // Optionally, open the downloaded file/folder
-                      // if (finalFilePath != null) { ... }
-                    },
-                    child: Text(t.common.generic_acknowledge),
-                  )
-                ],
-              ],
-            ),
-          ),
+        child: TransferProgressView(
+          icon: Icons.download_rounded,
+          title: statusMessage,
+          fileName: fileName,
+          progress: progress,
+          sizeText: displayedSize,
+          speedEtaText: speedEtaText,
+          connectionType: connectionType,
+          connectionEndpoint: connectionEndpoint,
+          isFinished: isFinished,
+          onCancel: transferring && !isFinished
+              ? () => unawaited(_confirmCancel())
+              : null,
+          onAcknowledge:
+              isFinished ? () => Navigator.of(context).pop() : null,
         ),
       ),
     );

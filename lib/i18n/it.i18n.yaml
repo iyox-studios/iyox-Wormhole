@@ -10,6 +10,9 @@ common:
   generic_error: 'Qualcosa è andato storto'
   generic_acknowledge: 'Ok'
   cancel: 'Annulla'
+  connection_direct: 'Diretto'
+  connection_relay: 'Relay'
+  transfer_eta: '$speed - ~$eta rimanenti'
 
 pages:
   send:
@@ -34,6 +37,7 @@ pages:
     receive_button: 'Ricevendo i File'
     status_connecting: 'Connettendo...'
     status_transferring: 'Trasferendo i file'
+    status_finished_title: 'File ricevuto'
     status_finished: 'Ricevuto file: $name'
   settings:
     general_header: 'Generali'

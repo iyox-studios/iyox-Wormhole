@@ -1,6 +1,5 @@
 import 'dart:async';
 import 'dart:io';
-import 'dart:math';
 
 import 'package:file_picker/file_picker.dart';
 import 'package:flutter/material.dart';
@@ -14,17 +13,12 @@ import 'package:iyox_wormhole/utils/error_dialog.dart';
 import 'package:iyox_wormhole/utils/logger.dart';
 import 'package:iyox_wormhole/utils/platform_channel.dart';
 import 'package:iyox_wormhole/utils/shared_prefs.dart';
+import 'package:iyox_wormhole/utils/transfer_progress.dart';
 import 'package:iyox_wormhole/utils/type_helpers.dart';
 import 'package:iyox_wormhole/utils/zip.dart';
+import 'package:iyox_wormhole/widgets/transfer_progress_view.dart';
 import 'package:pick_or_save/pick_or_save.dart';
 import 'package:qr_flutter/qr_flutter.dart';
-
-String formatBytes(int bytes, int decimals) {
-  if (bytes <= 0) return '0 B';
-  const suffixes = ['B', 'KB', 'MB', 'GB', 'TB', 'PB', 'EB', 'ZB', 'YB'];
-  var i = (log(bytes) / log(1024)).floor();
-  return '${(bytes / pow(1024, i)).toStringAsFixed(decimals)} ${suffixes[i]}';
-}
 
 class SendingPage extends StatefulWidget {
   const SendingPage({super.key, required this.files, required this.isFolder, required this.launchedByIntent});
@@ -44,15 +38,31 @@ class _SendingPageState extends State<SendingPage> {
   StreamSubscription<ZipProgress>? _zipSubscription;
   CancelToken? _cancelToken;
 
+  final _progressTracker = TransferProgressTracker();
+
   String codeText = '';
   double? shareProgress;
   int? totalShareSize;
   String humanReadableTotalSize = '';
+  String sizeProgressText = '';
+  String speedEtaText = '';
   String? zipFilePath;
   bool isZipping = false;
   double zipProgress = 0.0;
-  String connectionTypeInfo = '';
+  ConnectionType? connectionType;
+  String connectionEndpoint = '';
   String statusMessage = '';
+
+  String get _displayFileName {
+    final zipPath = zipFilePath;
+    if (zipPath != null && zipPath.isNotEmpty) {
+      return zipPath.split('/').last;
+    }
+    if (!widget.isFolder && widget.files.isNotEmpty) {
+      return widget.files.first.split('/').last;
+    }
+    return '';
+  }
 
   @override
   void initState() {
@@ -107,11 +117,6 @@ class _SendingPageState extends State<SendingPage> {
                 zipProgress = e.processedFiles.toDouble() / e.totalFiles.toDouble();
               } else {
                 zipProgress = 0.0;
-              }
-
-              if (zipProgress < 1.0) {
-                statusMessage =
-                    t.pages.send.status_zipping_progress(progress: '${(zipProgress * 100).toStringAsFixed(0)}%');
               }
             });
             if (e.zipFilePath != null) {
@@ -185,12 +190,15 @@ class _SendingPageState extends State<SendingPage> {
             final total = e.getValue();
             totalShareSize = total is int ? total : 0;
             humanReadableTotalSize = formatBytes(totalShareSize ?? 0, 2);
+            sizeProgressText = humanReadableTotalSize;
           });
           break;
         case Events.startTransfer:
+          _progressTracker.start();
           setState(() {
             codeText = '';
             shareProgress = 0;
+            speedEtaText = '';
             statusMessage = t.pages.send.status_transferring;
           });
           break;
@@ -199,6 +207,9 @@ class _SendingPageState extends State<SendingPage> {
             final sent = e.getValue();
             if (totalShareSize != null && totalShareSize! > 0 && sent is int) {
               shareProgress = sent / totalShareSize!.toDouble();
+              final stats = _progressTracker.update(sent, totalShareSize!);
+              sizeProgressText = stats.formatSizeProgress();
+              speedEtaText = stats.formatSpeedAndEta(t);
             } else {
               shareProgress = 0.0;
             }
@@ -234,9 +245,10 @@ class _SendingPageState extends State<SendingPage> {
           break;
         case Events.connectionType:
           if (e.value is Value_ConnectionType) {
-            final connectionType = e.value as Value_ConnectionType;
+            final ct = e.value as Value_ConnectionType;
             setState(() {
-              connectionTypeInfo = t.pages.send.connection_info(type: connectionType.field1);
+              connectionType = ct.field0;
+              connectionEndpoint = ct.field1;
             });
           }
           break;
@@ -275,13 +287,25 @@ class _SendingPageState extends State<SendingPage> {
     );
   }
 
+  Future<void> _confirmCancel() async {
+    final bool shouldPop = await _showBackDialog() ?? false;
+    if (mounted && shouldPop) {
+      _cancelToken?.cancel();
+      if (widget.launchedByIntent) {
+        await SystemNavigator.pop();
+      } else {
+        Navigator.pop(context);
+      }
+    }
+  }
+
   @override
   void dispose() {
     _cancelToken?.cancel();
     _cancelToken?.dispose();
     unawaited(PlatformChannel.setKeepScreenOn(false));
-    _transferSubscription?.cancel();
-    _zipSubscription?.cancel();
+    unawaited(_transferSubscription?.cancel());
+    unawaited(_zipSubscription?.cancel());
     super.dispose();
 
     unawaited(FilePicker.clearTemporaryFiles());
@@ -301,115 +325,46 @@ class _SendingPageState extends State<SendingPage> {
           if (didPop) {
             return;
           }
-          final bool shouldPop = await _showBackDialog() ?? false;
-          if (context.mounted && shouldPop) {
-            _cancelToken?.cancel();
-            if (widget.launchedByIntent) {
-              await SystemNavigator.pop();
-            } else {
-              Navigator.pop(context);
-            }
-          }
+          await _confirmCancel();
         },
-        child: Center(
-          child: isZipping
-              ? _ZippingIndicator(
-                  zipProgress: zipProgress,
-                  statusMessage: statusMessage,
-                )
-              : codeText == ''
-                  ? _TransferProgressIndicator(
-                      shareProgress: shareProgress,
-                      totalSize: humanReadableTotalSize,
-                      connectionInfo: connectionTypeInfo,
-                      statusMessage: statusMessage,
-                    )
-                  : _CodeDisplay(
-                      codeText: codeText,
-                      onCopyCode: _copyCode,
-                      totalSize: humanReadableTotalSize,
-                      connectionInfo: connectionTypeInfo,
-                      statusMessage: statusMessage,
-                    ),
-        ),
+        child: isZipping
+            ? TransferProgressView(
+                icon: Icons.folder_zip_outlined,
+                title: statusMessage,
+                progress: zipProgress > 0 ? zipProgress : null,
+                onCancel: () => unawaited(_confirmCancel()),
+              )
+            : codeText == ''
+                ? TransferProgressView(
+                    icon: Icons.upload_rounded,
+                    title: statusMessage,
+                    fileName: _displayFileName,
+                    progress: shareProgress,
+                    sizeText: sizeProgressText.isNotEmpty
+                        ? sizeProgressText
+                        : humanReadableTotalSize,
+                    speedEtaText: speedEtaText,
+                    connectionType: connectionType,
+                    connectionEndpoint: connectionEndpoint,
+                    onCancel: () => unawaited(_confirmCancel()),
+                  )
+                : _CodeDisplay(
+                    codeText: codeText,
+                    onCopyCode: _copyCode,
+                    totalSize: humanReadableTotalSize,
+                    statusMessage: statusMessage,
+                    onCancel: () => unawaited(_confirmCancel()),
+                  ),
       ),
     );
   }
 
   void _copyCode() {
     final t = Translations.of(context);
-    Clipboard.setData(ClipboardData(text: codeText));
+    unawaited(Clipboard.setData(ClipboardData(text: codeText)));
     ScaffoldMessenger.of(context).showSnackBar(SnackBar(
       content: Text(t.pages.send.clipboard_copied),
     ));
-  }
-}
-
-class _ZippingIndicator extends StatelessWidget {
-  const _ZippingIndicator({
-    required this.zipProgress,
-    required this.statusMessage,
-  });
-
-  final double zipProgress;
-  final String statusMessage;
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          LinearProgressIndicator(
-            value: zipProgress > 0 ? zipProgress : null, // Indeterminate if progress is 0
-            minHeight: 10,
-            borderRadius: BorderRadius.circular(18),
-          ),
-          const SizedBox(height: 15),
-          Text(statusMessage, style: Theme.of(context).textTheme.bodyMedium, textAlign: TextAlign.center),
-        ],
-      ),
-    );
-  }
-}
-
-class _TransferProgressIndicator extends StatelessWidget {
-  final double? shareProgress;
-  final String totalSize;
-  final String connectionInfo;
-  final String statusMessage;
-
-  const _TransferProgressIndicator({
-    this.shareProgress,
-    required this.totalSize,
-    required this.connectionInfo,
-    required this.statusMessage,
-  });
-
-  @override
-  Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Text(totalSize, style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
-          const SizedBox(height: 15),
-          LinearProgressIndicator(
-            value: shareProgress,
-            minHeight: 10,
-            borderRadius: BorderRadius.circular(18),
-          ),
-          const SizedBox(height: 15),
-          Text(statusMessage, style: Theme.of(context).textTheme.bodyMedium, textAlign: TextAlign.center),
-          if (connectionInfo.isNotEmpty) ...[
-            const SizedBox(height: 5),
-            Text(connectionInfo, style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
-          ]
-        ],
-      ),
-    );
   }
 }
 
@@ -417,64 +372,114 @@ class _CodeDisplay extends StatelessWidget {
   final String codeText;
   final VoidCallback onCopyCode;
   final String totalSize;
-  final String connectionInfo;
   final String statusMessage;
+  final VoidCallback onCancel;
 
   const _CodeDisplay({
     required this.codeText,
     required this.onCopyCode,
     required this.totalSize,
-    required this.connectionInfo,
     required this.statusMessage,
+    required this.onCancel,
   });
 
   @override
   Widget build(BuildContext context) {
-    return Padding(
-      padding: const EdgeInsets.all(20),
-      child: Column(
-        mainAxisAlignment: MainAxisAlignment.center,
-        children: [
-          Card(
-            child: Padding(
-              padding: const EdgeInsets.all(15),
-              child: ClipRRect(
-                borderRadius: BorderRadius.circular(10),
-                child: QrImageView(data: 'wormhole-transfer:$codeText', backgroundColor: Colors.white),
-              ),
-            ),
-          ),
-          const SizedBox(height: 10),
-          Card(
-            shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(26)),
-            child: InkWell(
-              borderRadius: BorderRadius.circular(26),
-              onTap: onCopyCode,
-              child: Padding(
-                padding: const EdgeInsets.fromLTRB(13, 0, 0, 0),
-                child: Row(mainAxisSize: MainAxisSize.min, children: [
-                  Flexible(
-                    child: Text(
-                      codeText,
-                      textAlign: TextAlign.center,
-                      style: Theme.of(context).textTheme.titleMedium?.copyWith(fontSize: 17),
-                      overflow: TextOverflow.visible,
-                      softWrap: true,
+    final theme = Theme.of(context);
+    final colorScheme = theme.colorScheme;
+    final t = Translations.of(context);
+
+    return SafeArea(
+      child: Center(
+        child: SingleChildScrollView(
+          padding: const EdgeInsets.all(24),
+          child: ConstrainedBox(
+            constraints: const BoxConstraints(maxWidth: 440),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                ConstrainedBox(
+                  constraints: const BoxConstraints(maxWidth: 300),
+                  child: Card.filled(
+                    color: colorScheme.surfaceContainerLow,
+                    shape: RoundedRectangleBorder(
+                      borderRadius: BorderRadius.circular(24),
+                    ),
+                    child: Padding(
+                      padding: const EdgeInsets.all(16),
+                      child: ClipRRect(
+                        borderRadius: BorderRadius.circular(14),
+                        child: QrImageView(
+                          data: 'wormhole-transfer:$codeText',
+                          backgroundColor: Colors.white,
+                        ),
+                      ),
                     ),
                   ),
-                  IconButton(
-                    onPressed: onCopyCode,
-                    icon: const Icon(Icons.copy),
+                ),
+                const SizedBox(height: 16),
+                Card.filled(
+                  color: colorScheme.surfaceContainerHigh,
+                  shape: const StadiumBorder(),
+                  clipBehavior: Clip.antiAlias,
+                  child: InkWell(
+                    onTap: onCopyCode,
+                    child: Padding(
+                      padding: const EdgeInsets.fromLTRB(18, 4, 6, 4),
+                      child: Row(
+                        mainAxisSize: MainAxisSize.min,
+                        children: [
+                          Flexible(
+                            child: Text(
+                              codeText,
+                              textAlign: TextAlign.center,
+                              style: theme.textTheme.titleMedium?.copyWith(
+                                fontSize: 17,
+                              ),
+                              overflow: TextOverflow.visible,
+                              softWrap: true,
+                            ),
+                          ),
+                          IconButton(
+                            onPressed: onCopyCode,
+                            icon: const Icon(Icons.copy_rounded),
+                          ),
+                        ],
+                      ),
+                    ),
                   ),
-                ]),
-              ),
+                ),
+                if (totalSize.isNotEmpty) ...[
+                  const SizedBox(height: 8),
+                  Text(
+                    totalSize,
+                    style: theme.textTheme.bodySmall?.copyWith(
+                      color: colorScheme.onSurfaceVariant,
+                    ),
+                    textAlign: TextAlign.center,
+                  ),
+                ],
+                const SizedBox(height: 12),
+                Text(
+                  statusMessage,
+                  style: theme.textTheme.bodyMedium?.copyWith(
+                    color: colorScheme.onSurfaceVariant,
+                  ),
+                  textAlign: TextAlign.center,
+                ),
+                const SizedBox(height: 20),
+                OutlinedButton(
+                  onPressed: onCancel,
+                  style: OutlinedButton.styleFrom(
+                    minimumSize: const Size(140, 48),
+                    shape: const StadiumBorder(),
+                  ),
+                  child: Text(t.common.cancel),
+                ),
+              ],
             ),
           ),
-          const SizedBox(height: 5),
-          Text(totalSize, style: Theme.of(context).textTheme.bodySmall, textAlign: TextAlign.center),
-          const SizedBox(height: 15),
-          Text(statusMessage, style: Theme.of(context).textTheme.bodyMedium, textAlign: TextAlign.center),
-        ],
+        ),
       ),
     );
   }

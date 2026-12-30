@@ -55,6 +55,9 @@ class _Translations$common$it extends Translations$common$en {
 	@override String get generic_error => 'Qualcosa è andato storto';
 	@override String get generic_acknowledge => 'Ok';
 	@override String get cancel => 'Annulla';
+	@override String get connection_direct => 'Diretto';
+	@override String get connection_relay => 'Relay';
+	@override String transfer_eta({required Object speed, required Object eta}) => '${speed} - ~${eta} rimanenti';
 }
 
 // Path: pages
@@ -129,6 +132,7 @@ class _Translations$pages$receive$it extends Translations$pages$receive$en {
 	@override String get receive_button => 'Ricevendo i File';
 	@override String get status_connecting => 'Connettendo...';
 	@override String get status_transferring => 'Trasferendo i file';
+	@override String get status_finished_title => 'File ricevuto';
 	@override String status_finished({required Object name}) => 'Ricevuto file: ${name}';
 }
 
@@ -177,6 +181,9 @@ extension on TranslationsIt {
 			'common.generic_error' => 'Qualcosa è andato storto',
 			'common.generic_acknowledge' => 'Ok',
 			'common.cancel' => 'Annulla',
+			'common.connection_direct' => 'Diretto',
+			'common.connection_relay' => 'Relay',
+			'common.transfer_eta' => ({required Object speed, required Object eta}) => '${speed} - ~${eta} rimanenti',
 			'pages.send.send_file' => 'Invia file',
 			'pages.send.send_folder' => 'Invia cartella',
 			'pages.send.permission_denied' => 'È richiesto il permesso per inviare cartelle',
@@ -197,6 +204,7 @@ extension on TranslationsIt {
 			'pages.receive.receive_button' => 'Ricevendo i File',
 			'pages.receive.status_connecting' => 'Connettendo...',
 			'pages.receive.status_transferring' => 'Trasferendo i file',
+			'pages.receive.status_finished_title' => 'File ricevuto',
 			'pages.receive.status_finished' => ({required Object name}) => 'Ricevuto file: ${name}',
 			'pages.settings.general_header' => 'Generali',
 			'pages.settings.appearance_header' => 'Aspetto',

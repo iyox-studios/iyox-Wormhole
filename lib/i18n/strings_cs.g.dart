@@ -55,6 +55,9 @@ class _Translations$common$cs extends Translations$common$en {
 	@override String get generic_error => 'Něco se nepovedlo';
 	@override String get generic_acknowledge => 'OK';
 	@override String get cancel => 'Zrušit';
+	@override String get connection_direct => 'Přímé';
+	@override String get connection_relay => 'Relay';
+	@override String transfer_eta({required Object speed, required Object eta}) => '${speed} - zbývá ~${eta}';
 }
 
 // Path: pages
@@ -129,6 +132,7 @@ class _Translations$pages$receive$cs extends Translations$pages$receive$en {
 	@override String get receive_button => 'Přijmout soubor';
 	@override String get status_connecting => 'Připojování...';
 	@override String get status_transferring => 'Přenášení souboru';
+	@override String get status_finished_title => 'Soubor přijat';
 	@override String status_finished({required Object name}) => 'Přijatý soubor: ${name}';
 }
 
@@ -177,6 +181,9 @@ extension on TranslationsCs {
 			'common.generic_error' => 'Něco se nepovedlo',
 			'common.generic_acknowledge' => 'OK',
 			'common.cancel' => 'Zrušit',
+			'common.connection_direct' => 'Přímé',
+			'common.connection_relay' => 'Relay',
+			'common.transfer_eta' => ({required Object speed, required Object eta}) => '${speed} - zbývá ~${eta}',
 			'pages.send.send_file' => 'Odeslat soubor',
 			'pages.send.send_folder' => 'Odeslat složku',
 			'pages.send.permission_denied' => 'Pro odeslání složek je potřeba oprávnění',
@@ -197,6 +204,7 @@ extension on TranslationsCs {
 			'pages.receive.receive_button' => 'Přijmout soubor',
 			'pages.receive.status_connecting' => 'Připojování...',
 			'pages.receive.status_transferring' => 'Přenášení souboru',
+			'pages.receive.status_finished_title' => 'Soubor přijat',
 			'pages.receive.status_finished' => ({required Object name}) => 'Přijatý soubor: ${name}',
 			'pages.settings.general_header' => 'Obecné',
 			'pages.settings.appearance_header' => 'Vzhled',

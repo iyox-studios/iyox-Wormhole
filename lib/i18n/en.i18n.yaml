@@ -10,6 +10,9 @@ common:
   generic_error: 'Something went wrong'
   generic_acknowledge: 'Ok'
   cancel: 'Cancel'
+  connection_direct: 'Direct'
+  connection_relay: 'Relay'
+  transfer_eta: '$speed - ~$eta left'
 
 pages:
   send:
@@ -34,6 +37,7 @@ pages:
     receive_button: 'Receive File'
     status_connecting: 'Connecting...'
     status_transferring: 'Transferring file'
+    status_finished_title: 'File received'
     status_finished: 'Received file: $name'
   settings:
     general_header: 'General'

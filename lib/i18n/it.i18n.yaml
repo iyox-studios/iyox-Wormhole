@@ -58,4 +58,6 @@ pages:
     reset_to_default: 'Resetta al Default'
     keep_screen_on_label: 'Mantieni schermo acceso'
     keep_screen_on_subtitle: 'Impedisci lo spegnimento dello schermo durante i trasferimenti'
+    share_app_label: 'Condividi App'
+    share_all_links: 'Condividi tutti i link'
     app_version_label: 'Versione App'

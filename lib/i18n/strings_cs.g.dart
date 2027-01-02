@@ -161,6 +161,8 @@ class _Translations$pages$settings$cs extends Translations$pages$settings$en {
 	@override String get reset_to_default => 'Resetovat nastavení';
 	@override String get keep_screen_on_label => 'Ponechat obrazovku zapnutou';
 	@override String get keep_screen_on_subtitle => 'Zabránit uspání obrazovky během přenosu';
+	@override String get share_app_label => 'Sdílet aplikaci';
+	@override String get share_all_links => 'Sdílet všechny odkazy';
 	@override String get app_version_label => 'Verze aplikace';
 }
 
@@ -224,6 +226,8 @@ extension on TranslationsCs {
 			'pages.settings.reset_to_default' => 'Resetovat nastavení',
 			'pages.settings.keep_screen_on_label' => 'Ponechat obrazovku zapnutou',
 			'pages.settings.keep_screen_on_subtitle' => 'Zabránit uspání obrazovky během přenosu',
+			'pages.settings.share_app_label' => 'Sdílet aplikaci',
+			'pages.settings.share_all_links' => 'Sdílet všechny odkazy',
 			'pages.settings.app_version_label' => 'Verze aplikace',
 			_ => null,
 		};

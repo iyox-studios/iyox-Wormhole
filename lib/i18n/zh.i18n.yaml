@@ -58,4 +58,6 @@ pages:
     reset_to_default: '恢复默认设置'
     keep_screen_on_label: '保持屏幕常亮'
     keep_screen_on_subtitle: '传输期间防止屏幕自动熄灭'
+    share_app_label: '分享应用'
+    share_all_links: '分享所有链接'
     app_version_label: '应用版本'

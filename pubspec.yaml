@@ -35,6 +35,7 @@ dependencies:
     git: https://github.com/KasemJaffer/receive_sharing_intent
   rust_lib_iyox_wormhole:
     path: rust_builder
+  share_plus: ^13.3.1
   shared_preferences: ^2.5.6
   slang: ^4.19.4
   slang_flutter: ^4.19.0

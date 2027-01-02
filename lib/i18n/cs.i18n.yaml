@@ -58,4 +58,6 @@ pages:
     reset_to_default: 'Resetovat nastavení'
     keep_screen_on_label: 'Ponechat obrazovku zapnutou'
     keep_screen_on_subtitle: 'Zabránit uspání obrazovky během přenosu'
+    share_app_label: 'Sdílet aplikaci'
+    share_all_links: 'Sdílet všechny odkazy'
     app_version_label: 'Verze aplikace'

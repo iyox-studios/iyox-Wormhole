@@ -7,6 +7,7 @@ import 'package:iyox_wormhole/utils/shared_prefs.dart';
 import 'package:iyox_wormhole/widgets/app_bar.dart';
 import 'package:iyox_wormhole/widgets/settings/language_setting_tile.dart';
 import 'package:iyox_wormhole/widgets/settings/settings_header.dart';
+import 'package:iyox_wormhole/widgets/settings/share_app_dialog.dart';
 import 'package:iyox_wormhole/widgets/settings/slider_setting.dart';
 import 'package:iyox_wormhole/widgets/settings/theme_setting_tile.dart';
 import 'package:iyox_wormhole/widgets/settings/url_setting_field.dart';
@@ -72,6 +73,13 @@ class _SettingsPageState extends State<SettingsPage> {
     );
   }
 
+  Future<void> _showShareAppDialog() async {
+    await showDialog<void>(
+      context: context,
+      builder: (_) => const ShareAppDialog(),
+    );
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = Translations.of(context);
@@ -94,6 +102,11 @@ class _SettingsPageState extends State<SettingsPage> {
             defaultTransmitUrl: _defaultTransmitUrl,
           ),
           const Divider(),
+          ListTile(
+            leading: const Icon(Icons.share_outlined),
+            title: Text(t.pages.settings.share_app_label),
+            onTap: _showShareAppDialog,
+          ),
           ListTile(
             leading: const Icon(Icons.info_outline),
             title: Text(t.pages.settings.app_version_label),

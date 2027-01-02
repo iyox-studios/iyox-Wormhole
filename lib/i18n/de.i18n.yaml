@@ -58,4 +58,6 @@ pages:
     reset_to_default: 'Auf Standard zurücksetzen'
     keep_screen_on_label: 'Bildschirm eingeschaltet lassen'
     keep_screen_on_subtitle: 'Ruhezustand während der Übertragung verhindern'
+    share_app_label: 'App teilen'
+    share_all_links: 'Alle Links teilen'
     app_version_label: 'App-Version'
